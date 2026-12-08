@@ -1,0 +1,28 @@
+DEFINE
+    MEASURE 'Chips DAX UDF _Measures'[SVG Chip] = VAR height = 25 
+VAR width = 150
+VAR x = SELECTEDVALUE('Table'[Column1]) & " lorem ipsum"
+VAR c =SELECTEDVALUE('Table'[Column1])
+
+RETURN
+
+
+"data:image/svg+xml;utf8,
+<svg width='"& width &"' height='"& height &"'  viewBox='-1 -1 " & width+1.5 & " " & height+1.5 & "' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg' >" & [SVG CSS] &
+"
+ /*" &  x  & "*/ 
+<foreignObject x='0' y='0' width='" & width & "' height='" & height & "'>"
+& 
+"<div xmlns='http://www.w3.org/1999/xhtml'>
+    <span xmlns='http://www.w3.org/1999/xhtml' class='"&c&"'>
+    "&x&" 
+    </span>
+</div>"
+&
+"</foreignObject>
+</svg>"
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "SVG Chip", [SVG Chip]
+    )

@@ -1,0 +1,52 @@
+table 'Test Table'
+
+	column Value
+		formatString: 0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	column limit
+		formatString: General Date
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [limit]
+
+		variation Variation
+			isDefault
+			relationship: 07e7b945-cc27-4693-ad0a-94451b07d8a7
+			defaultHierarchy: LocalDateTable_d9a1e66a-822b-4053-af4f-e3a26328c9ab.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column years = ```
+			QUOTIENT([Value],12)
+			
+			```
+		formatString: 0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column months = MOD([Value],12)
+		formatString: 0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Test Table' = calculated
+		mode: import
+		source =
+				
+				VAR d1 = TODAY()
+				VAR d2 = DATE(2028,12,1)
+				VAR diff = DATEDIFF(d1,d2, MONTH)
+				VAR months = GENERATESERIES(1,diff, 1)
+				
+				RETURN
+				ADDCOLUMNS(months, "limit", EDATE(d1, [Value]))
+
+	annotation PBI_Id = 42b4e4e93a744d31bc47d0348d8ced77
+

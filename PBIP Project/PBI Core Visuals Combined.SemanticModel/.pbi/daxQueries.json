@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "tabOrder": [
+    "Applied Filters - Query 1",
+    "Chips DAX UDF - Query 1",
+    "Chips DAX UDF - Query 2",
+    "Chips DAX UDF - Query 3",
+    "Chips DAX UDF - Query 4",
+    "Duration DAX UDF - Query 1",
+    "Duration DAX UDF - Query 3",
+    "Matrix Gradient - Query 1",
+    "Tornado Chart - Query 1",
+    "Tornado Chart - Query 2",
+    "Tornado Chart - Query 3"
+  ],
+  "defaultTab": "Applied Filters - Query 1"
+}

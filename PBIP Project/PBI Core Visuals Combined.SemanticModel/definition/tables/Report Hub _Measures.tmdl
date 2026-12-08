@@ -1,0 +1,340 @@
+table 'Report Hub _Measures'
+
+	measure 'HTML CSS' = ```
+			
+			"<style>
+			    #htmlContent {color: #486581;  font-family:Segoe UI ;font-size:10pt;line-height: 1.4;margin: 210px 10px 0px 10px }
+			    #htmlViewer {cursor: auto;}
+			    b{font:10pt Segoe UI Regular;}
+			    p{  line-height: 1.4; margin-bottom:18px; height:4lh}
+			    h1{ margin-top:-10px;margin-bottom:-5px;  font:bold 20pt  Segoe UI ; color:#3183c8}
+			    svg{border: 0px solid red;box-sizing: border-box; width: 24px;  height: 24px; display: inline; stroke:#627d98; stroke-width:1.5 }
+			    .iconContainer{ border: 0px solid blue; display:flex; align-items:center; gap:14px; margin: 10px 0px 0px -3px ; color:#627d98}
+			    .myGrid{ border: 0px solid green; display:flex;align-items:flex-end; }
+			    .half{ border: 0px solid red; flex: 50%;}
+			
+			    
+			
+			</style>"
+			```
+
+	measure 'Icon User' = ```
+			"
+			<svg xmlns=http://www.w3.org/2000/svg  fill='none' viewBox='0 0 24 24' >
+			  <path stroke-linecap='round' stroke-linejoin='round' d='M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' />
+			</svg> 
+			 "
+			```
+
+	measure 'Icon Calendar' = ```
+			"
+			<svg xmlns=http://www.w3.org/2000/svg  fill='none' viewBox='0 0 24 24' >
+			  <path stroke-linecap='round' stroke-linejoin='round' d='M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z' />
+			</svg> 
+			 "
+			```
+
+	measure 'Icon Refresh' = ```
+			"
+			<svg xmlns=http://www.w3.org/2000/svg  fill='none' viewBox='0 0 26 26 ' >
+			  <path stroke-linecap='round' stroke-linejoin='round' d='M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99' />
+			</svg> 
+			 "
+			
+			```
+
+	measure 'HTML KPI CSS' = ```
+			
+			"<style>
+			    .label {color: #666666}
+			    .blue {
+			         color: #2a67ce;
+			         background:#ebf2ff;
+			         font-weight:400;
+			         padding:3px 6px;
+			         border-radius:10px;
+			         margin-left:3px;
+			         display: inline-block;
+			    }
+			 
+			    .red {
+			         color: rgb(155,37,37);
+			         background:rgb(155,37,37,0.1);
+			         font-weight:400;
+			         padding:3px 6px;
+			         border-radius:10px;
+			         margin-left:3px;
+			         display: inline-block;
+			    }
+			    .green {
+			         color: rgb(33,135,54);
+			         background:rgb(33,135,54,0.1);
+			         font-weight:400;
+			         padding:3px 6px;
+			         border-radius:10px;
+			         margin-left:3px;
+			         display: inline-block;
+			    }
+			
+			     .amber {
+			         color: #856211;
+			         background:#fff4e5;
+			         font-weight:400;
+			         padding:3px 6px;
+			         border-radius:10px;
+			         margin-left:3px;
+			         display: inline-block;
+			    }
+			
+			.purple {	
+			             color: #3c3690;
+			         background:#eeeefa;
+			         font-weight:400;
+			         padding:3px 6px;
+			         border-radius:10px;
+			         margin-left:3px;
+			         display: inline-block;
+			}
+			
+			
+			    .chip 
+			{
+			    font:8pt Arial;
+			    border-radius: 20px;
+			    padding: 2px 8px;
+			    border: solid  1px;
+			    vertical-align: middle;
+			}
+			.marketLeader {	
+			    background-color: #ebf2ff;
+				color: #2a67ce;
+			    border-color: #2a67ce;
+			}
+			.highGrowth {	
+			    background-color: #e6f4ea;
+				color: #137333;
+			    border-color: #137333;
+			}
+			.stable {	
+			    background-color: #fff4e5;
+				color: #856211;
+			    border-color: #856211;
+			}
+			.declining {	
+			    background-color: #f5d4df;
+				color: #6a2039;
+			    border-color: #6a2039;
+			}
+			#icon {
+			  vertical-align: middle;
+			   margin-bottom: 3px ;
+			    margin-right: -3px ;
+			}
+			</style>"
+			```
+
+	measure 'HTML Marketing' = ```
+			"<h1>Marketing</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Clara Whitford | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Automatic | Daily</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>21/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='purple'>Customers</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Supply Chain' = ```
+			"<h1>Supply Chain</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud commodo consequat. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Nadia Blackwell | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Automatic | Daily</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>21/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='green'>Suppliers</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Operational Efficiency' = ```
+			"<h1>Operational Efficiency</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Julian Ashford | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Manual | Weekly</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>18/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='green'>Suppliers</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Human Resources' = ```
+			"<h1>Human Resources</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ex ea commodo consequat. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Adrian Lockwood | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Manual | Monthly</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>21/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='blue'>Colleagues</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Customer Insights' = ```
+			
+			"<h1>Customer Insights</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Evelyn Crosswell | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Automatic | Daily</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>21/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='purple'>Customers</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Sales' = ```
+			"<h1>Sales</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud  nisi ut aliquip ex ea commodo consequat. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Sebastian Wycliffe | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Automatic | Weekly</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>15/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='purple'>Customers</span><span class='amber'>Finance</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Risk & Compliance' = ```
+			"<h1>Risk & Compliance</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Victoria Bramhall | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Automatic | Daily</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>21/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='blue'>Colleagues</span><span class='red'>Regulators</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	measure 'HTML Financial Overview' = ```
+			"<h1>Financial Overview</h1>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation. </p>
+			<div class='iconContainer'>"& [Icon User]&" 
+			    <span class='iconText'>Marcus Hightower | Dav Bacci</span>
+			</div>
+			<div class='iconContainer'>"& [Icon Calendar]&" 
+			    <span class='iconText'>Automatic | Monthly</span>
+			</div>
+			<div class='myGrid'>
+			    <div class='half'>
+			        <div class='iconContainer'>"& [Icon Refresh]&"
+			        <! Use a measure here which uses Direct Query to get the last refresh time of the semantic model in question !>
+			        <span class='iconText'>21/08/25</span>
+			        </div>
+			    </div>
+			    <div class='half' style='text-align: right;'>
+			        <span class='amber'>Finance</span><span class='red'>Regulators</span>
+			    </div>
+			</div>"  
+			& [HTML CSS]& [HTML KPI CSS] 
+			```
+
+	column Column1
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Report Hub _Measures' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

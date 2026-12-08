@@ -1,0 +1,222 @@
+DEFINE
+    /*
+    Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+    Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+    */
+    VAR excludedTables = {"_Measures"} -- any tables you want to be excluded from this logic. Supplied as strings
+    VAR excludedColumns = {("","")} -- any columns you want to be excluded from this logic. Suplied as tuples in the form {("table", "column"),("table", "column")}
+    VAR maxColumns = 3 -- max columns to show before "...and more" is displayed
+    VAR maxValues = 10 -- max selected values to show before "...and more" is displayed
+    VAR removePrefix = FALSE() -- if your tables are prefixed with "d" for dimensions etc, this will remove the first letter so it shows nicely for the end user
+    VAR allColumns = INFO.VIEW.COLUMNS()
+
+    VAR inScopeTables =
+        FILTER(
+            allColumns,
+            NOT [Table] IN excludedTables &&
+            NOT ( [Table], [Name]) IN excludedColumns  &&
+            [DataCategory] <> "RowNumber"
+        )
+ 
+    VAR namedColumns =
+        GROUPBY(inScopeTables,
+            [ID],
+            [Table],
+            [FormatString],
+            "Column",
+            MINX(CURRENTGROUP(), "'" & [Table] & "'[" & [Name] & "]"),
+            "Column Sort",
+            MINX(CURRENTGROUP(), IF(NOT ISBLANK([SortByColumn]), "'" & [Table] & "'[" & [SortByColumn] & "]")),
+            "Column Name",
+            MINX(CURRENTGROUP(), [Name])
+        )
+
+    VAR addChips = 
+        ADDCOLUMNS(namedColumns,
+            "filterDump",
+            "
+            VAR isColumnFiltered = ISFILTERED(" & [Column] & ")
+            VAR selectedValues = FILTERS(" & [Column] & ")
+            VAR baseTable = " & IF(NOT ISBLANK([Column Sort]),  "  SUMMARIZECOLUMNS(" & [Column] & ", " & [Column Sort] & ", selectedValues)", "selectedValues") &"
+            VAR topSelectedValues = TOPN(maxValues, baseTable," &  IF(NOT ISBLANK([Column Sort]),[Column Sort], [Column])  & ",ASC"  &"  ) 
+            
+            VAR countValues = COUNTROWS(selectedValues) 
+            VAR divSection = ""<div class='filter-section'>""
+            
+            VAR divColumnName = ""<div class='table-column-name'><span class='column-name'> " & [Column Name] & " </span><span class='table-name'> &gt; " & IF(removePrefix, MID( [Table], 2,LEN([Table])) , [Table]) & " </span></div>""
+            VAR divChips = ""<div class='chips'>""
+            VAR divChip = ""<div class='chip'>""
+            VAR divClose = ""</div>""
+
+            VAR filteredValues = " & "CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( " &   [Column]  & ",  """ &   SUBSTITUTE( [FormatString],"""","")    & """)  , ""<"", ""&lt;"" ) & divClose, UNICHAR(10), " &  IF(NOT ISBLANK([Column Sort]),[Column Sort], [Column]) & ", ASC ) " & "
+            VAR divMore = ""<div class='more-values'>"" &  IF(countValues > maxValues, ""... and ""& countValues - maxValues &  "" more value"" &IF(countValues - maxValues > 1, ""s"")  ) & ""</div>""  
+            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+            RETURN chipSection
+            ",
+            "@count",
+            "
+            VAR selectedValues = FILTERS(" & [Column] & ")
+            VAR countValues = COUNTROWS(selectedValues) 
+            RETURN countValues
+            "
+        )
+    
+    VAR returnHTML = 
+        "HTML Dump Filters = 
+        VAR maxColumns = " & maxColumns & "
+        VAR maxValues = " & maxValues & "
+        VAR chips = UNION( " & UNICHAR(10) & CONCATENATEX(addChips, "ROW(""@filters"", "& [filterDump] & ", ""@count"" , " & [@count]& ")", ", " & UNICHAR(10) , [Table], ASC ) & ")
+        VAR filteredChips = FILTER(chips, NOT ISBLANK([@filters]))
+        VAR totalSelectedValues = SUMX(filteredChips, [@count])
+        VAR totalSelectedColumns = COUNTROWS(filteredChips)
+        VAR returnedChips = TOPN(maxColumns, filteredChips)
+        VAR returnedHTML = ""
+            <div class='filters-container'>
+            <div class='filters-card' id='∑"" & totalSelectedColumns & ""∑∫"" &  SUMX(filteredChips, [@count]) & ""∫'>
+                <div class='header'>
+                <h2>Applied Filters</h2>
+                <span>
+                <span class='highlight'> "" & totalSelectedColumns & "" </span> column"" & IF(totalSelectedColumns>1, ""s"") & "" filtered  
+                <span class='spacer'>|</span>
+                <span class='highlight'> "" & totalSelectedValues & "" </span> value"" & IF(totalSelectedValues>1, ""s"") & "" selected</span>
+                </div> 
+                "" & 
+                CONCATENATEX(returnedChips, [@filters], "" "") &
+                ""<div class='more-columns'>"" &
+                (VAR x = MAX(totalSelectedColumns  - maxColumns,0) RETURN IF(x>0, ""And "" &  x    & "" More Column"" & IF(x>1,""s"") )) &
+            ""
+                </div>
+            </div>
+            </div>
+            ""
+
+        VAR style = ""
+            <style>
+            .filters-container {                
+                font-family: Inter, system-ui, sans-serif;
+                background: #fafbfc;
+                padding: 12px;
+                color: #4b5563;
+                height: 100vh;
+                display: flex;
+            }
+            
+            .filters-card {
+                flex:1;
+                background: white;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                padding: 10px 20px 20px 20px;
+            }
+        
+            .header {
+                line-height: 1.8;
+            }
+            .header h2 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 600;
+                color: #4b5563;
+            }
+        
+            .header span {
+                color: #6b7280;
+                font-size: 14px;
+            }
+            
+            .header .spacer{
+                display: inline-block; margin: 0px 5px;
+            }
+            .header .highlight {
+                color: #3183c8;
+                font-size: 16px;
+                font-weight: 600;
+            }
+        
+            .table-column-name {
+                margin-bottom: 8px;
+            }
+            
+             .table-name{
+                font-weight: 300;
+                letter-spacing: .03em;
+                color: #6b7280;
+                font-size: 12px;     
+            }
+        
+            .column-name{
+                font-weight: 600;
+                color: #6b7280;
+                letter-spacing: .05em;
+                font-size: 14px;      
+            }
+
+            .chips {
+                display: flex;
+                flex-wrap: wrap;
+                column-gap: 8px;
+                row-gap: 10px
+            }
+        
+            .chip {
+                background: #ebf2ff;
+                color: #2a67ce;
+                border: 1px solid #2a67ce;
+                padding: 2px 8px;
+                border-radius: 999px;
+                font-size: 12px;
+                line-height: 18px;
+                white-space: nowrap;
+            }
+            .chipGrey {
+                background: #f0f1f2;
+                color: #4a5565;
+                border: 1px solid #b5b7ba;
+                padding: 2px 8px;
+                border-radius: 999px;
+                font-size: 12px;
+                line-height: 18px;
+                white-space: nowrap;
+            }
+            .chip::before {
+                content: '✓';
+                display: inline-block;
+                margin-right: 4px;
+                font-size: 11px;
+            }
+            .more-values {
+                display: inline-flex;
+                align-items: center;
+                color: #9ca3af;
+                font-size: 14px;
+                padding: 2px 0;
+                font-style: italic;
+            }
+        
+            .more-columns {
+                margin-top: 16px;
+                font-weight: 600;
+                color: #6b7280;
+                letter-spacing: .05em;
+                font-size: 14px;   
+            }
+        
+            .filter-section:has(.chip) {
+                margin: 15px 0px 0px 0px;
+                border-bottom: 1px solid #e7e7e7;
+                padding-bottom: 17px;
+            }
+        
+
+            </style>
+        ""
+        
+        
+        RETURN returnedHTML & style
+        
+        
+        "
+ 
+    VAR t = {returnHTML}
+ 
+EVALUATE t

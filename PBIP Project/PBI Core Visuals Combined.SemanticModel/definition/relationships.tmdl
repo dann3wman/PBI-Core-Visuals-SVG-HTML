@@ -1,0 +1,72 @@
+relationship c4007daa-09a5-455d-ac3b-d8338a0e4468
+	fromColumn: Sales.SalesTerritoryKey
+	toColumn: 'Sales Territory'.SalesTerritoryKey
+
+relationship fe440ad4-cbfb-4a8c-9b24-4d02f59a009f
+	fromColumn: Sales.ProductKey
+	toColumn: Product.ProductKey
+
+relationship ddc90e12-74d0-451e-87b6-3bc8d773bf07
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Sales.SalesOrderLineKey
+	toColumn: 'Sales Order'.SalesOrderLineKey
+
+relationship 3921d624-3ba4-40ca-b78d-61fe4ebc7659
+	fromColumn: Sales.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship ad03fb2c-8d99-47eb-bdab-0e52920c9d3f
+	fromColumn: Sales.OrderDateKey
+	toColumn: Date.DateKey
+
+relationship a390c257-6a75-4c82-aab5-270f564d26b0
+	isActive: false
+	fromColumn: Sales.DueDateKey
+	toColumn: Date.DateKey
+
+relationship fcf11ed1-afec-495f-8897-4461f7a9d501
+	isActive: false
+	fromColumn: Sales.ShipDateKey
+	toColumn: Date.DateKey
+
+relationship f72f8f53-10b5-4d0a-82ea-19e584697a64
+	fromColumn: Sales.ResellerKey
+	toColumn: Reseller.ResellerKey
+
+relationship 7153500f-96dc-4ed3-a64a-05fecdf74cae
+	fromColumn: 'Currency Rate'.CurrencyKey
+	toColumn: Currency.CurrencyKey
+
+	annotation PBI_IsFromSource = FS
+
+relationship 4634537b-3d3d-485d-8c60-847a3cfce4dc
+	fromColumn: 'Currency Rate'.DateKey
+	toColumn: Date.DateKey
+
+	annotation PBI_IsFromSource = FS
+
+relationship 290237c5-c261-400f-a435-e66531b43cb3
+	fromColumn: Sales.CurrencyKey
+	toColumn: Currency.CurrencyKey
+
+relationship 4b23358c-086f-4cfa-b4b9-508fb2b9a2a1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Table 1'.Date
+	toColumn: LocalDateTable_9bf142c1-6344-4979-aa75-26244f4c9cc2.Date
+
+relationship 07e7b945-cc27-4693-ad0a-94451b07d8a7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Test Table'.limit
+	toColumn: LocalDateTable_d9a1e66a-822b-4053-af4f-e3a26328c9ab.Date
+
+relationship 3064297a-33b8-4c8e-95ae-6a3b5247b59c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Table 2'.'Date 1'
+	toColumn: LocalDateTable_f9393f95-1e72-4726-937f-b02b6977d0ce.Date
+
+relationship e4cdd5bb-cef3-4647-967d-1bc420d16edd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Table 2'.'Date 2'
+	toColumn: LocalDateTable_bca9d13e-7f8e-4652-8597-a3f7f79a4f1c.Date
+

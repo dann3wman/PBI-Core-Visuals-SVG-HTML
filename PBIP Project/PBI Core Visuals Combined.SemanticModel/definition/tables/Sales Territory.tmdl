@@ -1,0 +1,57 @@
+table 'Sales Territory'
+
+	column SalesTerritoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SalesTerritoryKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Sales Territories'
+
+		level Group
+			column: Group
+
+		level Country
+			column: Country
+
+		level Region
+			column: Region
+
+	partition 'Sales Territory-86e24776-e692-45a5-9e92-91af2c36c1a6' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("lZFLC8JADIT/SpnzHqxvj6X4AEGU4qn0ELZRF+xu2W4R/720UFwfYL1Nkm/ChKQpQgjsjHWXG1cOAketHOdB4shx1c2CqGCrJCETKYZdl6mnYwSBmLWzdO3FjyGQmPqPTJPO0TvTtMlEmnLyxSc3g8DKkpbsi2VtTcktMIfAmm1B+v6iPGQBgaiumvsVvek9SXVSsuXCwTP6VulzbopvDW9z2LwvNrY0lhwHm8OPMsse", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [SalesTerritoryKey = _t, Region = _t, Country = _t, Group = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {{"SalesTerritoryKey", Int64.Type}, {"Region", type text}, {"Country", type text}, {"Group", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,226 @@
+table 'Info Icon _Measures'
+
+	measure Dummy = BLANK()
+		formatString: 0
+
+	measure 'Help TT1' = ```
+			"
+			<div class='wrapper'>
+			    <div>
+			        "&CALCULATE(MAX(Icons[svg]), Icons[style]="a", Icons[number] = 1)&"
+			    </div>
+			    <div>
+			        <h1>Description</h1>
+			        <p>This report provides a consolidated view of sales performance across geographic regions, customers and products. It is designed to track progress against commercial objectives, identify growth opportunities, and detect underperforming areas. </p>
+			    </div>
+			    <div>
+			        "&CALCULATE(MAX(Icons[svg]), Icons[style]="a", Icons[number] = 2)&"
+			    </div>
+			    <div>
+			        <h1>Dataset Provenance</h1>
+			        <p>This semantic model is derived from: 
+			        <ul>
+			        <li>Corporate Data Warehouse
+			            <ul>
+			            <li>Customer table</li>
+			            <li>Store Table</li>
+			            <li>Sales Table</li>
+			            <li>Product Table</li>
+			            </ul>
+			        </li>
+			        <li>SharePoint
+			            <ul>
+			            <li>Common reference data</li>
+			            </ul>
+			        </li>
+			        </ul>
+			        </p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="a", Icons[number] = 3)&"
+			    </div>
+			    <div>
+			        <h1>Dataset Perimeter</h1>
+			        <p>The dataset encompasses all confirmed, direct sales transactions across all active business units and geographies. Excluded from the model are: 
+			        <ul>
+			            <li>Online sales</li>
+			            <li>Wholesale sales</li>
+			            <li>Refunded, cancelled or pending orders not yet invoiced</li>
+			            <li>Internal transfers or non-commercial movements</li>
+			            <li>Forecasted or pipeline opportunities</li>
+			            <li>Non-revenue transactions</li>
+			        </ul>
+			        </p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="a", Icons[number] = 4)&"
+			    </div>
+			    <div>
+			        <h1>Calculation Principles</h1>
+			        <p>The semantic model uses the following principles:
+			        <ul>
+			            <li><b>Revenue:</b> Reported revenue is based on invoiced and fulfilled orders, aligned with corporate finance policy.</li>
+			            <li><b>Currency Conversion:</b> All amounts are standardized in GBP using official monthly exchange rates.</li>
+			            <li><b>Tax Handling:</b> Values are reported net of VAT or equivalent sales taxes.</li>
+			            <li><b>Comparisons:</b> Year-over-year (YoY) and month-over-month (MoM) growth rates use the same calendar periods for consistency.</li>
+			            <li><b>Attribution Rules:</b> Sales are attributed to the region, channel, and salesperson recorded at the time of transaction.</li>
+			            <li><b>Product Hierarchy:</b> Results roll up according to the master product taxonomy (SKU → Category → Division).</li>
+			            <li><b>Data Quality:</b> Anomalies or missing values are flagged for review.</li>
+			        </ul>
+			        </p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="a", Icons[number] = 5)&"
+			    </div>
+			    <div>
+			        <h1>Refresh Schedule</h1>
+			        <p>Automatic daily</p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="a", Icons[number] = 6)&"
+			    </div>
+			    <div>
+			        <h1>Support & Questions</h1>
+			        <p>https://www.linkedin.com/in/davbacci/</p>
+			    </div>
+			</div>
+			" & [HTML TT1 CSS]
+			```
+
+	measure 'HTML TT1 CSS' =
+			
+			"<style>
+			    * {margin: 0;padding: 0;}
+			    #htmlContent {cursor: auto;color: #808080;  font-family: Segoe UI;font-size:10pt;line-height: 1.3; margin: 0px 13px 2px 5px}
+			    #htmlViewer {}
+			    .wrapper { display: grid; grid-template-columns: 32px 1fr;border: 0px solid red;column-gap: 8px;}
+			    .wrapper > div  {padding-bottom:12px}
+			    .wrapper > div:nth-child(even) {border-bottom: 1px solid silver;}
+			    .wrapper > div:last-child {border-bottom: 0px solid silver;}
+			    .svgA {width:28px;height:28px;margin-top: 11px;}
+			    .svgB {width:68px;height:31px;margin-top: 11px;}
+			    h1{font-family: Segoe UI ;font-size:10pt;margin-bottom: 0px;margin-top: 12px;font-weight:bold;color:#4ea3e9}
+			    p{ margin-top: 0px ;line-height: 1.3; }
+			    ul { margin-top: 3px; padding-left: 25px; }
+			    ul ul { margin-top: 0px; padding-left: 25px; }
+			    li {margin-top: 1px;font-size:10pt; }
+			</style>"
+
+	measure 'HTML TT2 CSS' =
+			
+			"<style>
+			    * {margin: 0;padding: 0;}
+			    #htmlContent {cursor: auto;color: #808080;  font-family: Segoe UI ;font-size:10pt;line-height: 1.3; margin: 0px 13px 2px 5px}
+			    #htmlViewer {}
+			    .wrapper { display: grid; grid-template-columns: 66px 1fr;border: 0px solid red;column-gap: 8px;}
+			    .wrapper > div  {padding-bottom:12px}
+			    .wrapper > div:nth-child(even) {border-bottom: 1px solid silver;}
+			    .wrapper > div:last-child {border-bottom: 0px solid silver;}
+			    .svgA {width:28px;height:28px;margin-top: 11px;}
+			    .svgB {width:68px;height:31px;margin-top: 11px;}
+			    h1{font-family: Segoe UI ;font-size:10pt;margin-bottom: 0px;margin-top: 12px;font-weight:bold;color:#4ea3e9}
+			    p{ margin-top: 0px ;line-height: 1.3; }
+			    ul { margin-top: 3px; padding-left: 25px; }
+			    ul ul { margin-top: 0px; padding-left: 25px; }
+			    li {margin-top: 1px;font-size:10pt; }
+			</style>"
+
+	measure 'Help TT2' = ```
+			"
+			<div class='wrapper'>
+			    <div>
+			        "&CALCULATE(MAX(Icons[svg]), Icons[style]="b", Icons[number] = 1)&"
+			    </div>
+			    <div>
+			        <h1>Description</h1>
+			        <p>This report provides a consolidated view of sales performance across geographic regions, customers and products. It is designed to track progress against commercial objectives, identify growth opportunities, and detect underperforming areas. </p>
+			    </div>
+			    <div>
+			        "&CALCULATE(MAX(Icons[svg]), Icons[style]="b", Icons[number] = 2)&"
+			    </div>
+			    <div>
+			        <h1>Dataset Provenance</h1>
+			        <p>This semantic model is derived from: 
+			        <ul>
+			        <li>Corporate Data Warehouse
+			            <ul>
+			            <li>Customer table</li>
+			            <li>Store Table</li>
+			            <li>Sales Table</li>
+			            <li>Product Table</li>
+			            </ul>
+			        </li>
+			        <li>SharePoint
+			            <ul>
+			            <li>Common reference data</li>
+			            </ul>
+			        </li>
+			        </ul>
+			        </p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="b", Icons[number] = 3)&"
+			    </div>
+			    <div>
+			        <h1>Dataset Perimeter</h1>
+			        <p>The dataset encompasses all confirmed, direct sales transactions across all active business units and geographies. Excluded from the model are: 
+			        <ul>
+			            <li>Online sales</li>
+			            <li>Wholesale sales</li>
+			            <li>Refunded, cancelled or pending orders not yet invoiced</li>
+			            <li>Internal transfers or non-commercial movements</li>
+			            <li>Forecasted or pipeline opportunities</li>
+			            <li>Non-revenue transactions</li>
+			        </ul>
+			        </p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="b", Icons[number] = 4)&"
+			    </div>
+			    <div>
+			        <h1>Calculation Principles</h1>
+			        <p>The semantic model uses the following principles:
+			        <ul>
+			            <li><b>Revenue:</b> Reported revenue is based on invoiced and fulfilled orders, aligned with corporate finance policy.</li>
+			            <li><b>Currency Conversion:</b> All amounts are standardized in GBP using official monthly exchange rates.</li>
+			            <li><b>Tax Handling:</b> Values are reported net of VAT or equivalent sales taxes.</li>
+			            <li><b>Comparisons:</b> Year-over-year (YoY) and month-over-month (MoM) growth rates use the same calendar periods for consistency.</li>
+			            <li><b>Attribution Rules:</b> Sales are attributed to the region, channel, and salesperson recorded at the time of transaction.</li>
+			            <li><b>Product Hierarchy:</b> Results roll up according to the master product taxonomy (SKU → Category → Division).</li>
+			            <li><b>Data Quality:</b> Anomalies or missing values are flagged for review.</li>
+			        </ul>
+			        </p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="b", Icons[number] = 5)&"
+			    </div>
+			    <div>
+			        <h1>Refresh Schedule</h1>
+			        <p>Automatic daily</p>
+			    </div>
+			    <div>
+			         "&CALCULATE(MAX(Icons[svg]), Icons[style]="b", Icons[number] = 6)&"
+			    </div>
+			    <div>
+			        <h1>Support & Questions</h1>
+			        <p>https://www.linkedin.com/in/davbacci/</p>
+			    </div>
+			</div>
+			" & [HTML TT2 CSS]
+			```
+
+	column Value
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Info Icon _Measures' = calculated
+		mode: import
+		source = {1}
+
+	annotation PBI_Id = 0708f8bd9ed140f6ab4475f05bd86b58
+

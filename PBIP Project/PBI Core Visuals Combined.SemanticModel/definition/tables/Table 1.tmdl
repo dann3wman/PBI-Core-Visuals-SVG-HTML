@@ -1,0 +1,48 @@
+table 'Table 1'
+
+	measure 'Duration Today 30 365' =
+			
+			VAR d1 = TODAY()
+			VAR d2 = SELECTEDVALUE('Table 1'[Date])
+			RETURN Bacci.Time.Duration30365(d1, d2)
+
+	measure 'Duration Today' =
+			
+			VAR d1 = TODAY()
+			VAR d2 = SELECTEDVALUE('Table 1'[Date])
+			RETURN Bacci.Time.Duration(d1, d2)
+
+	measure 'Days Diff' = DATEDIFF(TODAY(),SELECTEDVALUE('Table 1'[Date]),  DAY)
+		formatString: 0
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yy
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 4b23358c-086f-4cfa-b4b9-508fb2b9a2a1
+			defaultHierarchy: LocalDateTable_9bf142c1-6344-4979-aa75-26244f4c9cc2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition 'Table 1' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Xdi7rSRGDEXBXNYWsI9kf8hYBOWfhkZazKfGa3oXKKOB8/ffv37W7/j5nT+5f/3z1+PcnsfzerbncD7enOGZnuXpqnBVuCpcFa4KV6Wr0lXpqnRVuipdla5KV6Wr0lXlqnLVz+OMjzM9y3N5bs/jeT3bczj/Aw1BQ9AQNAQNQUPQEDQEDUFD0BA0BA1BQ9AQNAQNQUPQEDQEDQVTwVQwFUwFU8FUMBVMBVPBVDAVTAVTwVQwFUwFU8FUMBVMBVPBVDAVTAVTwVQwFUwFU8HP80swfv/873ueoJzluTy35/G8nu05nA9QTleFq8JV4apwVbgqXBWuClelq9JV6ap0VboqXZWuSlelq9JV5ar6EnycKWgKmoKmoCloCpqCpqApaAqagqagKWgKmoKmoCloCpqCpqApaAqagqagKWgKmoKmRqVRaVQalUalUWlUGpVGpVFpVBqVRqVRaVQalUalUWlUGpVGpVFpVBqVRqVRaVQafZ6uKlfVl+DjXIIuQZegS9Al6BJ0CboEXYIuQZegS9Al6BJ0CboEXYIuQZegS9Al6BJ0CboEXYIuQZegS9Al6FJwK7gV3ApuBbeCW8Gt4FZwK7gV3ApuBbeCW8Gt4FZwK7gV3ApuBbeCW8Gt4FZwK7gV3ApuBbeCn+eX4OM8gh5Bj6BH0CPoEfQIegQ9gh5Bj6BH0CPoEfQIegQ9gh5Bj6BH0CPoEfQIegQ9gh5Bj6BH0CPoUfAqeBW8Cl4Fr4JXwavgVfAqeBW8Cl4Fr4JXwavgVfAqeBW8Cl4Fr4JXwavgVfAqeBW8Cl4Fr4Kf55fg42xBW9AWtAVtQVvQFrQFbUFb0Ba0BW1BW9AWtAVtQVvQFrQFbUFb0Ba0BW1BW9AWtAVtQVvQFnQEHUFH0BF0BB1BR9ARdAQdQUfQEXQEHUFH0BF0BB1BR9ARdAQdQUfQEXQEHUFH0BF0BB0E/wS6lyBneS7P7Xk8r2d7Ducrsb4EOV0VrgpXhavCVeGqcFW4Kl2VrkpXpavSVemqdFW6Kl2VripX1ZfgMxu+Qe05Yc8Je07Yc8KeE/acsOeEPSfsOWHPCXtO2HPCnhP2nLDnhD0n7Dlhzwl7Tthzwp4T9pyw54Q9J+w5Yc8Je07Yc8KAEwacMOCEAScMOGHACQNOGHDCgBMGnDDghAEnDDhhwAkDThhwwoATBpww4IQBJww4YcAJA04YcMKAEwacMOCEAYfTVeWq+hJ8Brr7+iU/z/JcntvzeF7P9hzOV2K9r1/y83RVuCpcFa4KV4WrwlXhqnRVuipdla5KV6Wr0lXpqnRVuqpcVV+Cz2z4Bk1BU9AUNAVNQVPQFDQFTUFT0BQ0BU1BU9AUNAVNQVPQFDQFTUFT0BQ0BU1BU9DUqDQqjUqj0qg0Ko1Ko9KoNCqNSqPSqDQqjUqj0qg0Ko1Ko9KoNCqNSqPSqDQqjUqjz9NV5ar6EnxmwzfoEnQJugRdgi5Bl6BL0CXoEnQJugRdgi5Bl6BL0CXoEnQJugRdgi5Bl6BL0CXoEnQJugRdgi4Ft4Jbwa3gVnAruBXcCm4Ft4Jbwa3gVnAruBXcCm4Ft4Jbwa3gVnAruBXcCm4Ft4Jbwa3gVnAr+Hl+CT6z4Rv0CHoEPYIeQY+gR9Aj6BH0CHoEPYIeQY+gR9Aj6BH0CHoEPYIeQY+gR9Aj6BH0CHoEPYIeQY+CV8Gr4FXwKngVvApeBa+CV8Gr4FXwKngVvApeBa+CV8Gr4FXwKngVvApeBa+CV8Gr4FXwKngV/Dy/BJ+B7g3agragLWgL2oK2oC1oC9qCtqAtaAvagragLWgL2oK2oC1oC9qCtqAtaAvagragLWgL2oK2oCPoCDqCjqAj6Ag6go6gI+gIOoKOoCPoCDqCjqAj6Ag6go6gI+gIOoKOoCPoCDqCjqAj6CD4J9C9BDnLc3luz+N5PdtzOF+J9SXI6apwVbgqXBWuCleFq8JV6ap0VboqXZWuSlelq9JV6ap0VbmqvgSf2fANas8Je07Yc8KeE/acsOeEPSfsOWHPCXtO2HPCnhP2nLDnhD0n7Dlhzwl7Tthzwp4T9pyw54Q9J+w5Yc8Je07Yc8KeEwacMOCEAScMOGHACQNOGHDCgBMGnDDghAEnDDhhwAkDThhwwoATBpww4IQBJww4YcAJA04YcMKAEwacMOCEAScMOJyuKlfVl+Az0PXrl/w8y3N5bs/jeT3bczhfibVfv+Tn6apwVbgqXBWuCleFq8JV6ap0VboqXZWuSlelq9JV6ap0VbmqvgSf2fANmoKmoCloCpqCpqApaAqagqagKWgKmoKmoCloCpqCpqApaAqagqagKWgKmoKmoCloSlaSlWQlWUlWkpVkJVlJVpKVZCVZSVaSlWQlWUlWkpVkJVlJVpKVZCVZSVaSlWQlWUn2cZar6kvwWRHfoEvQJegSdAm6BF2CLkGXoEvQJegSdAm6BF2CLkGXoEvQJegSdAm6BF2CLkGXoEvQJegSdAm6FNwKbgW3glvBreBWcCu4FdwKbgW3glvBreBWcCu4FdwKbgW3glvBreBWcCu4FdwKbgW3glvBreDn+SX4rIhv0CPoEfQIegQ9gh5Bj6BH0CPoEfQIegQ9gh5Bj6BH0CPoEfQIegQ9gh5Bj6BH0CPoEfQIegQ9Cl4Fr4JXwavgVfAqeBW8Cl4Fr4JXwavgVfAqeBW8Cl4Fr4JXwavgVfAqeBW8Cl4Fr4JXwavgVfDz/BJ89ro3aAvagragLWgL2oK2oC1oC9qCtqAtaAvagragLWgL2oK2oC1oC9qCtqAtaAvagragLWgL2oKOoCPoCDqCjqAj6Ag6go6gI+gIOoKOoCPoCDqCjqAj6Ag6go6gI+gIOoKOoCPoCDqCjqCD4J9e9xLkLM/luT2P5/Vsz+F8FdeXIKerwlXhqvhY9c+/", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [date = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"date", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"date", "Date"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,38 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_Core_Visuals_Merge = Combined from source PBIX files
+
+ref table Customer
+ref table Date
+ref table 'Sales Territory'
+ref table Product
+ref table 'Sales Order'
+ref table Sales
+ref table Reseller
+ref table 'Currency Rate'
+ref table Currency
+ref table _Measures
+ref table Data
+ref table 'Chips DAX UDF _Measures'
+ref table Colours
+ref table 'Table 1'
+ref table DateTableTemplate_2cb52231-b27f-4920-9995-8a0652194553
+ref table LocalDateTable_9bf142c1-6344-4979-aa75-26244f4c9cc2
+ref table 'Test Table'
+ref table LocalDateTable_d9a1e66a-822b-4053-af4f-e3a26328c9ab
+ref table 'Table 2'
+ref table LocalDateTable_f9393f95-1e72-4726-937f-b02b6977d0ce
+ref table LocalDateTable_bca9d13e-7f8e-4652-8597-a3f7f79a4f1c
+ref table 'Info Icon _Measures'
+ref table Icons
+ref table Calendar
+ref table Main
+ref table 'Report Hub _Measures'
+ref table Population
+

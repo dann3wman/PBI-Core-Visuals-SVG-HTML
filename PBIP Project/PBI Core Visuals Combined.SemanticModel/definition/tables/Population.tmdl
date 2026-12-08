@@ -1,0 +1,119 @@
+table Population
+
+	measure '% Male Population' = ```
+			
+			DIVIDE(SUM(Population[Male Population]),CALCULATE(SUM(Population[Male Population]) + SUM(Population[Female Population]), REMOVEFILTERS())) 
+			```
+		formatString: 0.0%;-0.0%;0.0%
+
+	measure '% Female Population' = ```
+			
+			DIVIDE(SUM(Population[Female Population]),CALCULATE(SUM(Population[Male Population]) + SUM(Population[Female Population]), REMOVEFILTERS())) 
+			```
+		formatString: 0.0%;-0.0%;0.0%
+
+	measure 'Sum Male Population' = SUM(Population[Male Population])
+		formatString: #,0
+
+	measure 'Sum Female Population' = SUM(Population[Female Population])
+		formatString: #,0
+
+	measure Female =
+			
+			VAR val = [Sum Female Population]
+			VAR tbl = CALCULATETABLE(ADDCOLUMNS(SUMMARIZE(Population, Population[Age Group]), "@male", [Sum Male Population], "@female", [Sum Female Population]), REMOVEFILTERS())
+			VAR maxVal = MAX(MAXX(tbl,[@male]), MAXX(tbl, [@female]))
+			RETURN
+			IF( ISFILTERED(Population), Bacci.SVG.Tornado(val, maxVal,"",200,20,"","#f9c9e2","#cc8cad"))
+		formatString: 0
+		dataCategory: ImageUrl
+
+	measure Male =
+			
+			VAR val = [Sum Male Population]
+			VAR tbl = CALCULATETABLE(ADDCOLUMNS(SUMMARIZE(Population, Population[Age Group]), "@male", [Sum Male Population], "@female", [Sum Female Population]), REMOVEFILTERS())
+			VAR maxVal = MAX(MAXX(tbl,[@male]), MAXX(tbl, [@female]))
+			RETURN
+			IF( ISFILTERED(Population), Bacci.SVG.Tornado(val, maxVal,"right","","","","",""))
+		dataCategory: ImageUrl
+
+	column 'Country/Area Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country/Area Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column GROUP
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: GROUP
+
+		annotation SummarizationSetBy = User
+
+	column Population
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Population
+
+		annotation SummarizationSetBy = User
+
+	column 'Male Population'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Male Population
+
+		annotation SummarizationSetBy = User
+
+	column 'Female Population'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Female Population
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Group'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Age Group
+		sortByColumn: 'Age Group Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group Sort'
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Age Group Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Population = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Country/Area Name" = _t, Year = _t, GROUP = _t, Population = _t, #"Male Population" = _t, #"Female Population" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Country/Area Name", type text}, {"Year", Int64.Type}, {"GROUP", Int64.Type}, {"Population", Int64.Type}, {"Male Population", Int64.Type},{"Female Population", Int64.Type}}),
+				    #"Add Age Group" = Table.AddColumn(#"Changed Type", "Age Group", each if [GROUP] = 100 then "100+" else Text.From(Number.RoundDown([GROUP]/5) * 5) & "-" & Text.From(Number.RoundDown([GROUP]/5) * 5 + 4)),
+				    #"Add Age Group Sort" = Table.AddColumn(#"Add Age Group", "Age Group Sort", each Number.RoundDown([GROUP]/5) * 5, Int64.Type)
+				in
+				    #"Add Age Group Sort"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

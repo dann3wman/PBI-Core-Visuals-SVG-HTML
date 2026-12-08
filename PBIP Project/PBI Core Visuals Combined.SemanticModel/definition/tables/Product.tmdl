@@ -1,0 +1,127 @@
+table Product
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Standard Cost'
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: Standard Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Color
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'List Price'
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: List Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Stock-keeping unit
+	column SKU
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Safety Stock Level'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Safety Stock Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reorder Point'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Reorder Point
+
+		annotation SummarizationSetBy = Automatic
+
+	column Class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Class
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Products
+
+		level Category
+			column: Category
+
+		level Subcategory
+			column: Subcategory
+
+		level Model
+			column: Model
+
+		level Product
+			column: Product
+
+	partition Product-3d5e98b2-a997-4444-96bb-fe1718e2f2b8 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [ProductKey = _t, Product = _t, #"Standard Cost" = _t, Color = _t, #"List Price" = _t, Model = _t, Subcategory = _t, Category = _t, SKU = _t, #"Safety Stock Level" = _t, #"Reorder Point" = _t, Class = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {{"ProductKey", Int64.Type}, {"Product", type text}, {"Standard Cost", type number}, {"Color", type text}, {"List Price", type number}, {"Model", type text}, {"Subcategory", type text}, {"Category", type text}, {"SKU", type text}, {"Safety Stock Level", Int64.Type}, {"Reorder Point", Int64.Type}, {"Class", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

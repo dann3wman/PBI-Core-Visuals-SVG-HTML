@@ -1,0 +1,242 @@
+table Data
+
+	measure Sales = SUM(Data[2022])
+		formatString: $#,##0,.K
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Sales Bar' = [Sales]
+		formatString: 0
+
+	measure 'SVG Donut' = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			VAR height = 19
+			VAR width = 150
+			VAR radius = (height/2) - 2.5
+			VAR circ = 2*PI()* radius
+			VAR val = FORMAT( [% GT], "#%;-#%;0%")
+			VAR a1 =  IF( [% GT] >= 0,([% GT] *circ),0)
+			VAR a2 = (1-[% GT]) *circ  
+			VAR offset = 0.25*circ
+			VAR sort  = IF([% GT] <0, 1000+ABS([% GT]),  10000+ [% GT])
+			RETURN
+			IF(NOT(ISBLANK([% GT])) && ISINSCOPE(Data[Country]), 
+			"data:image/svg+xml;utf8,  
+			<svg  xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & width & " " & height & "'   >
+			 /*" & sort & "*/ 
+			<rect width='150' height='19' style='fill:rgba(0,0,255,0);stroke-width:2;stroke:'/>
+			<circle class='background' cx='" & radius + 8 & "' cy='50%' r='" & radius & "' fill='transparent' stroke='#dde1e3' stroke-width='5'   />
+			<circle class='segment' cx='" & radius + 8 & "' cy='50%' r='" & radius & "' fill='transparent' stroke='#2c76b4' stroke-width='5' stroke-dasharray='" & a1 & " " & a2 & "' stroke-dashoffset='" & offset & "'></circle>
+			<style>
+			    .percent {
+			         font: normal 10pt Segoe UI;
+			    }
+			  </style>
+			<text  x='" & radius*8 & "' y='55%' class='percent' text-anchor='end' fill='#666666' alignment-baseline='middle'  >" & val &"</text>
+			</svg>"
+			)
+			```
+		displayFolder: SVG
+		dataCategory: ImageUrl
+
+	measure '% GT' = [Sales]/CALCULATE([Sales], ALLSELECTED())
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Delta LP' = [Sales] - SUM(Data[2023])
+		formatString: +$#,##0,.K;-$#,##0,.K;0
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Delta CF' =
+			
+			IF([Delta LP] >=0, "#9b2525", "#218736")
+
+	measure 'Delta Bar' = IF(HASONEVALUE(Data[Country]), [Delta LP])
+		formatString: 0
+
+	measure Chip = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			VAR height = 19 
+			VAR width = 150
+			RETURN
+			IF(HASONEVALUE(Data[Country]),
+			"data:image/svg+xml;utf8,
+			<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 " & width+1 & " " & height & "'  >" & [Chips Donuts CSS] &
+			"
+			<foreignObject x='0' y='0' width='" & width & "' height='" & height & "'>"
+			& [Chip Chooser]&"
+			</foreignObject>
+			</svg>" 
+			)
+			```
+		displayFolder: SVG
+		dataCategory: ImageUrl
+
+	measure 'Chips Donuts CSS' = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"
+			<style>
+			  span 
+			  {
+			    font:8pt Arial;
+			    border-radius: 20px;
+			    padding: 2px 8px;
+			    border: solid  1px;
+			    vertical-align: middle;
+			}
+			.marketLeader {	
+			    background-color: #ebf2ff;
+				color: #2a67ce;
+			    border-color: #2a67ce;
+			}
+			.highGrowth {	
+			    background-color: #e6f4ea;
+				color: #137333;
+			    border-color: #137333;
+			}
+			.stable {	
+			    background-color: #fff4e5;
+				color: #856211;
+			    border-color: #856211;
+			}
+			.declining {	
+			    background-color: #f5d4df;
+				color: #6a2039;
+			    border-color: #6a2039;
+			}
+			#icon {
+			  vertical-align: middle;
+			   margin-bottom: 3px ;
+			    margin-right: -3px ;
+			}
+			</style>"
+			```
+		displayFolder: SVG
+
+	measure 'High Growth' = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"<div xmlns='http://www.w3.org/1999/xhtml'>
+			    <span xmlns='http://www.w3.org/1999/xhtml' class='highGrowth'>
+			      High Growth 
+			      <svg id='icon' xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='#137333'  viewBox='0 0 24 24'><path d='M22.5,6h-7.5v1h7.293l-9.293,9.293-6-6L.026,17.267l.707,.707,6.267-6.267,6,6L23,7.707v7.293h1V7.5c0-.827-.673-1.5-1.5-1.5Z'></path></svg>
+			    </span>
+			</div>
+			"
+			```
+		displayFolder: SVG
+
+	measure 'Market Leader' =
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"<div xmlns='http://www.w3.org/1999/xhtml'>
+			    <span xmlns='http://www.w3.org/1999/xhtml' class='marketLeader'>
+			      Market Leader
+			      <svg id='icon' xmlns='http://www.w3.org/2000/svg' width='13' height='13' fill='#2a67ce'  viewBox='0 0 24 24'><path d='M18,8.5a2.5,2.5,0,0,1-5,0A2.5,2.5,0,0,1,18,8.5Zm-.006,6.866a11.065,11.065,0,0,1-1.163,4.569A7.634,7.634,0,0,1,10,24H9V18.5A3.517,3.517,0,0,0,5.5,15H0V14A7.634,7.634,0,0,1,4.065,7.169,11.065,11.065,0,0,1,8.634,6.006,15.487,15.487,0,0,1,20.972,0h0A3.009,3.009,0,0,1,24,3,15.507,15.507,0,0,1,17.994,15.366ZM2.084,13H4.346A34.361,34.361,0,0,1,6.955,8.237a8.993,8.993,0,0,0-1.993.72A5.519,5.519,0,0,0,2.084,13Zm13.679,4.045A34.361,34.361,0,0,1,11,19.654v2.262a5.519,5.519,0,0,0,4.043-2.878A8.993,8.993,0,0,0,15.763,17.045ZM22,2.972A1,1,0,0,0,21,2c-5.16.147-8.65,2.124-12.018,6.822a29.92,29.92,0,0,0-2.471,4.271,5.5,5.5,0,0,1,4.4,4.4,29.92,29.92,0,0,0,4.271-2.471C19.876,11.65,21.853,8.16,22,2.972ZM6.122,17.879a3.015,3.015,0,0,1,0,4.242c-.907.906-3.622,1.465-4.748,1.664l-1.406.247.247-1.406c.2-1.126.758-3.841,1.664-4.748A3.073,3.073,0,0,1,6.122,17.879ZM5,20a.993.993,0,0,0-.293-.707,1,1,0,0,0-1.414,0A7.318,7.318,0,0,0,2.5,21.5a7.342,7.342,0,0,0,2.208-.794A.993.993,0,0,0,5,20Z'></path></svg>
+			    </span>
+			</div>
+			"
+		displayFolder: SVG
+
+	measure Stable = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"<div xmlns='http://www.w3.org/1999/xhtml'>
+			    <span xmlns='http://www.w3.org/1999/xhtml' class='stable'>
+			      Stable 
+			      <svg id='icon' xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='#856211'  viewBox='0 0 24 24'><path d='M24,8V2a2,2,0,0,0-2-2H20a2,2,0,0,0-2,2V4H15V2a2,2,0,0,0-2-2H11A2,2,0,0,0,9,2V4H6V2A2,2,0,0,0,4,0H2A2,2,0,0,0,0,2V8a4.005,4.005,0,0,0,3,3.873V22H2a1,1,0,0,0,0,2H22a1,1,0,0,0,0-2H21V11.873A4.005,4.005,0,0,0,24,8ZM5,22V11a1,1,0,0,0-1-1A2,2,0,0,1,2,8V2H4V5A1,1,0,0,0,5,6h5a1,1,0,0,0,1-1V2h2V5a1,1,0,0,0,1,1h5a1,1,0,0,0,1-1V2h2V8a2,2,0,0,1-2,2,1,1,0,0,0-1,1V22Zm7-11a3,3,0,0,0-3,3v3a1,1,0,0,0,1,1h4a1,1,0,0,0,1-1V14A3,3,0,0,0,12,11Zm1,5H11V14a1,1,0,0,1,2,0Z'></path></svg>
+			    </span>
+			</div>
+			"
+			```
+		displayFolder: SVG
+
+	measure Declining = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"<div xmlns='http://www.w3.org/1999/xhtml'>
+			    <span xmlns='http://www.w3.org/1999/xhtml' class='declining'>
+			      Declining 
+			      <svg id='icon' xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='#6a2039'  viewBox='0 0 24 24'><path d='M23,9v7.293L13,6.293l-6,6L.729,6.021,.021,6.729l6.979,6.979,6-6,9.293,9.293h-7.293v1h7.5c.827,0,1.5-.673,1.5-1.5v-7.5h-1Z'></path></svg>
+			    </span>
+			</div>
+			"
+			```
+		displayFolder: SVG
+
+	measure 'Chip Chooser' = ```
+			
+			VAR x = SELECTEDVALUE(Data[Country])
+			RETURN
+			SWITCH(TRUE(),
+			x IN {"United States", "China"}, [Market Leader],
+			x IN {"Germany","Japan", "India"}, [High Growth],
+			x IN { "United Kingdom", "France", "Spain"}, [Declining],
+			[Stable]
+			
+			)
+			
+			```
+
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 2022
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: 2022
+
+		annotation SummarizationSetBy = Automatic
+
+	column 2023
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: 2023
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Data = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("VVLLTsMwEPyVKuK4h/rtHAsSCCo4UDhVPZjGtBatWzmJRPl67N2kgeOsZz0Pe72u3mPofDNbda7zbQXVjYXaKNCCF1AD4wKkqqsNrKu7fYiOxpIzUFLQgrIGBOPIeXJnF8vYgM2r1kgCXCioLUPOg09HFy/lQOdbsiKbE7Bcg7GkNjhbhrhrTsdyrkAyDkIqAtqiPSTfJxe3vswl6KxbpBDUWqEJ9O+iazCAyH5yAG0IlGtH2UXfdskdAvI42LwvqQwOunjlFOIxNsTR2X7mGU1AsHkujFzdJvcTDqSh+R9Bq6acq1Pf7WfLU/KDpChutCIgc7dakf/Xvm1Jk+WApVNJwCgJYvTVucOFsrNBBYHMrRR9lDy7EMmJmPIJYIJfxZ79d9ieyIThKEigtrQxeV98prAdfOWT8YUYaGMnquubMFsk9zFG0INrBKq2GLpQ3/r05S+kxpkYu+XA5jUCfKe087EbPiTLP+f6If/38eK7vU8HF5t26H6qV2SmwGSbzS8=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Country = _t, #"2022" = _t, #"2023" = _t]),
+				    #"Replaced Value" = Table.ReplaceValue(Source,"$","",Replacer.ReplaceText,{"2022", "2023"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Replaced Value",{{"Country", type text}, {"2022", Int64.Type}, {"2023", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

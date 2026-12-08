@@ -1,0 +1,206 @@
+/// Returns a string in the format 'n years n months n days' using month limits to give a more accurate human duration
+function 'Bacci.Time.Duration' = ```
+			(
+			        	// The first date
+			        	date1 : SCALAR DATETIME VAL,
+			        
+			        	// The second date
+			        	date2 : SCALAR DATETIME VAL
+			        )
+			        =>
+			     
+			    VAR d1 = IF(date1<=date2, date1, date2)
+			    VAR d2 = IF(date1<=date2, date2, date1)
+			    VAR diff = DATEDIFF(d1,d2, MONTH)
+			    VAR series = GENERATESERIES(0,diff+0, 1)
+			    VAR t = FILTER(ADDCOLUMNS(series, "limit", EDATE(d1, [Value])), [limit] <= d2)
+			    VAR val = MAXX(t, [Value])
+			    VAR limit = MAXX(t, [limit])
+			    
+			    VAR y = QUOTIENT(val, 12)
+			    VAR yFormat = IF(y<>0, y & " year" & IF(ABS(y)=1," ","s "),BLANK()) 
+			    VAR m = MOD(val,12)
+			    VAR mFormat = IF(m<>0, m & " month" & IF(ABS(m)=1," ","s "),BLANK()) 
+			    VAR d = DATEDIFF(limit, d2,DAY)
+			    VAR dFormat = IF(d<>0 || (m=0 && y=0), d & " day" & IF(ABS(d)=1," ","s "),BLANK())
+			    VAR sign = IF(date1 <= date2, "", "-")
+			    RETURN
+			    sign & yFormat &  mFormat & dFormat
+			```
+		lineageTag: 2db0a479-56ce-4fef-8200-90c2a4f5b9da
+
+/// Returns a string in the format 'n years n months n days' using a simple calculation with 30 days in a month and 365 days in a year
+function 'Bacci.Time.Duration30365' = ```
+			(
+			        	// The first date
+			        	date1 : SCALAR DATETIME VAL,
+			        
+			        	// The second date
+			        	date2 : SCALAR DATETIME VAL
+			        )
+			        =>
+			
+			        VAR diff = DATEDIFF(date1, date2, DAY)
+			        VAR ret=
+			        SWITCH(TRUE(),
+			            diff>365, 
+			                VAR y = QUOTIENT(diff, 365)
+			                VAR m = QUOTIENT(MOD(diff,365),30)
+			                VAR d = MOD(MOD(diff,365),30)
+			                RETURN y & " year" & IF(ABS(y)=1," ","s ") &  m & " month" & IF(ABS(m)=1," ","s ")  & d & " day" & IF(ABS(d)=1," ","s "),
+			            diff>30, 
+			                VAR m = QUOTIENT(diff, 30)
+			                VAR d = MOD(diff, 30)
+			                RETURN m &" month" & IF(ABS(m)=1," ","s ")  & d & " day" & IF(ABS(d)=1," ","s "), 
+			            diff & " day" & IF(ABS(diff)=1,"","s")
+			        )
+			        RETURN ret
+			```
+		lineageTag: fce63753-d852-4586-8bb5-13f1ecae63a4
+
+/// Defaults are width:150 and height:25
+function 'Bacci.SVG.Chip' = ```
+(
+        	// The chip text
+        	chipText : SCALAR STRING VAL,
+        
+        	// The chip colour
+        	colour : SCALAR STRING VAL
+        )
+        =>
+        VAR height = 25 
+        VAR width = 150
+        VAR css = 
+            "<style>
+            span 
+            {
+                display:table;
+                font:10pt Segoe UI;
+                border-radius: 20px;
+                padding: 3px 8px;
+                border: solid  1px;
+                vertical-align: top;
+                text-wrap: nowrap;
+            }
+            .orange {	
+                background-color: #fcece2;
+                color: #794023;
+                border-color: #794023;
+            }
+            .teal {	
+                background-color: #d9f5f2;
+                color: #00786f;
+                border-color: #00786f;
+            }
+            .grey {	
+                background-color: #f0f1f2;
+                color: #4a5565;
+                border-color: #4a5565;
+            }
+            .indigo {	
+                background-color: #eef2ff;
+                color: #6251d7;
+                border-color: #6251d7;
+            }
+            .pink {	
+                background-color: #fdf2f8;
+                color: #c64781;
+                border-color: #c64781;
+            }
+            .blue {	
+                background-color: #ebf2ff;
+                color: #2a67ce;
+                border-color: #2a67ce;
+            }
+            .green {	
+                background-color: #e6f4ea;
+                color: #137333;
+                border-color: #137333;
+            }
+            .amber {	
+                background-color: #fff4e5;
+                color: #856211;
+                border-color: #856211;
+            }
+            .red {	
+                background-color: #f5d4df;
+                color: #6a2039;
+                border-color: #6a2039;
+            }
+            .purple {	
+                background-color: #eeeefa;
+                color: #4f47ba;
+                border-color: #4f47ba;
+            }
+            </style>"
+
+        RETURN
+        "data:image/svg+xml;utf8,
+        <svg width='"& width &"' height='"& height &"'  viewBox='-1 -1 " & width+1.5 & " " & height+1.5 & "' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg' >" & css &
+        "
+        /*" &  chipText  & "*/ 
+        <foreignObject x='0' y='0' width='" & width & "' height='" & height & "'>"
+        & 
+        "<div xmlns='http://www.w3.org/1999/xhtml'>
+            <span xmlns='http://www.w3.org/1999/xhtml' class='"&colour&"'>
+            "&chipText&" 
+            </span>
+        </div>"
+        &
+        "</foreignObject>
+        </svg>"
+```
+
+/// Creates an SVG Tornado Chart
+/// Warning: Any measures that use this function must have the "DataCategory" property = "ImageUrl"
+/// Note: Enter "" to skip any optional parameter
+function 'Bacci.SVG.Tornado' = ```
+(
+        	// The value which will dictate the length of each bar
+        	barValue : SCALAR NUMERIC VAL,
+        
+        	// The maximum bar length
+        	maxBarValue : SCALAR NUMERIC VAL,
+
+            // Optional direction. Default: "left" 
+        	side : SCALAR STRING VAL,
+        
+        	// Optional width (pixels). Default: 200
+        	width : SCALAR  VAL,
+        
+        	// Optional height (pixels). Default: 20
+        	height : SCALAR  VAL,
+        
+        	// Optional background colour. Default: "#F5F5F5" 
+        	background : SCALAR STRING VAL,
+
+        	// Optional bar fill colour. Default: "#ABCDE9" 
+        	fill : SCALAR STRING VAL,
+
+            // Optional bar stroke colour. Default: "#589CD3" 
+        	stroke : SCALAR STRING VAL
+        )
+        =>
+
+        VAR _side = IF(side="", "left", side)
+        VAR _width = IF(CONVERT(width, STRING) ="", 200, width)
+        VAR _height = IF(CONVERT(height, STRING)="", 20, height)
+        VAR _background = IF(background="", "#F5F5F5", background)
+        VAR _fill = IF(fill="", "#ABCDE9", fill)
+        VAR _stroke = IF(stroke="", "#589CD3", stroke)
+
+        VAR _barLength= DIVIDE(barValue,maxBarValue,0)*_width
+        VAR _sort = barValue +1e10
+        VAR _x = IF(_side="left", 0, _width-_barLength )
+        VAR _y1 = _height*0.1
+        VAR _y2 = _height*0.9 
+        RETURN
+        
+   
+        "data:image/svg+xml;utf8,
+        <svg width='"& _width &"' height='"& _height &"'  viewBox='-1 -1 " & _width+1.5 & " " & _height+1.5 & "' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg' >
+            /*" & _sort & "*/ 
+            <rect x='0' y='"&_y1&"' width='100%' height='"&_y2&"' fill='"&_background&"'/>
+            <rect x='"&_x&"' y='"&_y1&"'  width='"&_barLength&"' height='"&_y2&"' style='fill:"&_fill&";stroke:"&_stroke&";stroke-width:1'/>
+        </svg>"
+```

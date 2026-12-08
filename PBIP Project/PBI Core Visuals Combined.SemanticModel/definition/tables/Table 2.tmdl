@@ -1,0 +1,64 @@
+table 'Table 2'
+
+	measure 'Days Diff 2' = DATEDIFF(SELECTEDVALUE('Table 2'[Date 1]),SELECTEDVALUE('Table 2'[Date 2]),  DAY)
+		formatString: 0
+
+	measure Duration =
+			
+			VAR d1 = SELECTEDVALUE('Table 2'[Date 1])
+			VAR d2 = SELECTEDVALUE('Table 2'[Date 2])
+			RETURN Bacci.Time.Duration(d1, d2)
+
+	measure 'Duration 30 365' =
+			
+			VAR d1 = SELECTEDVALUE('Table 2'[Date 1])
+			VAR d2 = SELECTEDVALUE('Table 2'[Date 2])
+			RETURN Bacci.Time.Duration30365(d1, d2)
+
+	column 'Date 1'
+		dataType: dateTime
+		formatString: dd/mm/yy
+		summarizeBy: none
+		sourceColumn: Date 1
+
+		variation Variation
+			isDefault
+			relationship: 3064297a-33b8-4c8e-95ae-6a3b5247b59c
+			defaultHierarchy: LocalDateTable_f9393f95-1e72-4726-937f-b02b6977d0ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Date 2'
+		dataType: dateTime
+		formatString: dd/mm/yy
+		summarizeBy: none
+		sourceColumn: Date 2
+
+		variation Variation
+			isDefault
+			relationship: e4cdd5bb-cef3-4647-967d-1bc420d16edd
+			defaultHierarchy: LocalDateTable_bca9d13e-7f8e-4652-8597-a3f7f79a4f1c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition 'Table 2' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("fc1BDoAgDETRu7AmaacV4l0I97+GuGhE0FlOHr+0lnAIVEytpDyPnldzYoVYJTYGyM1fi1FJ92X+6uwUtTCFqD//+ZgImx5uxrrbousX", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Date 1" = _t, #"Date 2" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Date 1", type date}, {"Date 2", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

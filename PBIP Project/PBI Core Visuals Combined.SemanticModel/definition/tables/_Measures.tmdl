@@ -1,0 +1,1881 @@
+table _Measures
+
+	measure Title = "<h1>Applied Filters</h1>" & [CSS]
+
+	measure CSS = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"
+			<style>
+			* {margin: 0;padding: 0;}
+			
+			#htmlViewer {cursor: auto;}
+			
+			#htmlContent {}
+			
+			/*applied filters*/
+			.appliedFiltersContainer{text-align:left; padding:6px 2px 0px 2px; font-weight:normal; color: #8d8b8a; font-size: 10pt; font-family:Segoe UI;}
+			.appliedFiltersContainer .alert{font-family:Segoe UI Regular ;font-weight:bold;font-size: 10pt; color:#3183c8}
+			.appliedFiltersContainer .spacer{display: inline-block; margin: 0px 5px;}
+			
+			h1 {
+			    background-clip: text;
+			    background-image: linear-gradient(to right,  #2278fb, #6bdfdb);
+			    color: white;
+			    font-size: 4em;
+			    font-weight: bold;
+			    padding: calc(--stroke-width / 2);
+			    -webkit-text-stroke-color: transparent;
+			    -webkit-text-stroke-width: 10px;
+			    letter-spacing: 6px;
+			    text-align: center;
+			}
+			.slicerTextOff {
+			    font:9pt Segoe UI Regular; 
+			    fill:#AEAEAE;
+			    text-anchor:end; 
+			    alignment-baseline:middle
+			    }
+			.slicerTextOn {
+			    font:9pt Segoe UI Regular; 
+			    fill:#0D6ABF;
+			    text-anchor:end; 
+			    alignment-baseline:middle
+			    }
+			
+			</style>
+			"
+			```
+
+	measure 'SVG Slicer Off' =
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"data:image/svg+xml;utf8,
+			<svg xmlns='http://www.w3.org/2000/svg'  viewBox='0 0 100% 100%'  >"  & [CSS] &"
+			<rect x='0' y='0' width='100%' height='100%' fill='transparent'> </rect>
+			<text x='100%' y='55%' class='slicerTextOff'>(" &  FORMAT([Count Sales],"#,#") & ")</text>
+			</svg>"
+
+	measure 'SVG Slicer On' =
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			"data:image/svg+xml;utf8,
+			<svg xmlns='http://www.w3.org/2000/svg'  viewBox='0 0 100% 100%'  >"  & [CSS] &"
+			<rect x='0' y='0' width='100%' height='100%' fill='transparent'> </rect>
+			<text x='100%' y='55%' class='slicerTextOn'>(" &  FORMAT([Count Sales],"#,#") & ")</text>
+			</svg>"
+
+	measure 'Count Sales' = COUNTROWS(Sales)
+		formatString: 0
+
+	measure 'HTML Slicers' = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			VAR x = " <span style='color: #0D6ABF; font-size: 18pt;font-family: Segoe UI Regular; font-weight:bold;text-align: 'center';' >" 
+			        &    FORMAT( [Count Sales]+0,"#,#") 
+			        &   "</span>"
+			        &   "<span style='color: #808080; font-size: 13pt;font-family: Segoe UI Regular;' > of "& FORMAT([Count Sales](REMOVEFILTERS()),"#,#")& " records </span>"
+			RETURN
+			
+			        [CSS] &  x     
+			```
+
+	measure 'HTML Dump Filters Count' = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			VAR s1 = SEARCH("∑",[HTML Dump Filters],,BLANK())
+			VAR e1 = SEARCH("∑",[HTML Dump Filters], s1+1, BLANK())
+			VAR c1 = IFERROR( INT(MID([HTML Dump Filters],s1+1, e1-s1-1)),0)
+			VAR s2 = SEARCH("∫",[HTML Dump Filters],,BLANK())
+			VAR e2 = SEARCH("∫",[HTML Dump Filters], s2+1, BLANK())
+			VAR c2 = IFERROR( INT( MID([HTML Dump Filters],s2+1, e2-s2-1)),0)
+			
+			
+			VAR returnedHTML = "<div class='appliedFiltersContainer'>" 
+			        & "<span class='alert'>"&  c1 &" </span> <span>column"& IF(c1>1,"s") & " filtered  <span class='spacer'> | </span>  </span> <span class='alert'>"&  c2 &"</span> value"& IF(c2>1,"s") & " selected    </span></div>"
+			VAR x = IF(c1 <> BLANK() , returnedHTML)
+			RETURN
+			  x     & [CSS]
+			```
+
+	measure 'HTML Dump Filters' = ```
+			
+			        VAR maxColumns = 3
+			        VAR maxValues = 10
+			        VAR chips = UNION( 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency'[Format String])
+			            VAR selectedValues = FILTERS('Currency'[Format String])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency'[Format String],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Format String </span><span class='table-name'> &gt; Currency </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency'[Format String],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency'[Format String], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency'[Format String])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency'[CurrencyKey])
+			            VAR selectedValues = FILTERS('Currency'[CurrencyKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency'[CurrencyKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> CurrencyKey </span><span class='table-name'> &gt; Currency </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency'[CurrencyKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency'[CurrencyKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency'[CurrencyKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency'[Code])
+			            VAR selectedValues = FILTERS('Currency'[Code])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency'[Code],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Code </span><span class='table-name'> &gt; Currency </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency'[Code],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency'[Code], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency'[Code])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency'[Currency])
+			            VAR selectedValues = FILTERS('Currency'[Currency])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency'[Currency],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Currency </span><span class='table-name'> &gt; Currency </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency'[Currency],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency'[Currency], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency'[Currency])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency Rate'[CurrencyKey])
+			            VAR selectedValues = FILTERS('Currency Rate'[CurrencyKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency Rate'[CurrencyKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> CurrencyKey </span><span class='table-name'> &gt; Currency Rate </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency Rate'[CurrencyKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency Rate'[CurrencyKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency Rate'[CurrencyKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency Rate'[End Of Day Rate])
+			            VAR selectedValues = FILTERS('Currency Rate'[End Of Day Rate])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency Rate'[End Of Day Rate],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> End Of Day Rate </span><span class='table-name'> &gt; Currency Rate </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency Rate'[End Of Day Rate],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency Rate'[End Of Day Rate], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency Rate'[End Of Day Rate])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency Rate'[Average Rate])
+			            VAR selectedValues = FILTERS('Currency Rate'[Average Rate])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency Rate'[Average Rate],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Average Rate </span><span class='table-name'> &gt; Currency Rate </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency Rate'[Average Rate],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency Rate'[Average Rate], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency Rate'[Average Rate])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Currency Rate'[DateKey])
+			            VAR selectedValues = FILTERS('Currency Rate'[DateKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Currency Rate'[DateKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> DateKey </span><span class='table-name'> &gt; Currency Rate </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Currency Rate'[DateKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Currency Rate'[DateKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Currency Rate'[DateKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[State-Province])
+			            VAR selectedValues = FILTERS('Customer'[State-Province])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[State-Province],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> State-Province </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[State-Province],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[State-Province], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[State-Province])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[City])
+			            VAR selectedValues = FILTERS('Customer'[City])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[City],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> City </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[City],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[City], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[City])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[Customer])
+			            VAR selectedValues = FILTERS('Customer'[Customer])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[Customer],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Customer </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[Customer],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[Customer], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[Customer])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[Customer ID])
+			            VAR selectedValues = FILTERS('Customer'[Customer ID])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[Customer ID],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Customer ID </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[Customer ID],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[Customer ID], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[Customer ID])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[Postal Code])
+			            VAR selectedValues = FILTERS('Customer'[Postal Code])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[Postal Code],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Postal Code </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[Postal Code],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[Postal Code], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[Postal Code])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[Country-Region])
+			            VAR selectedValues = FILTERS('Customer'[Country-Region])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[Country-Region],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Country-Region </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[Country-Region],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[Country-Region], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[Country-Region])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Customer'[CustomerKey])
+			            VAR selectedValues = FILTERS('Customer'[CustomerKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Customer'[CustomerKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> CustomerKey </span><span class='table-name'> &gt; Customer </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Customer'[CustomerKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Customer'[CustomerKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Customer'[CustomerKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Year])
+			            VAR selectedValues = FILTERS('Date'[Year])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Year],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Year </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Year],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Year], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Year])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Month Name])
+			            VAR selectedValues = FILTERS('Date'[Month Name])
+			            VAR baseTable =   SUMMARIZECOLUMNS('Date'[Month Name], 'Date'[Month Number Of Year], selectedValues)
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Month Number Of Year],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Month Name </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Month Name],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Month Number Of Year], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Month Name])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[DateKey])
+			            VAR selectedValues = FILTERS('Date'[DateKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[DateKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> DateKey </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[DateKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[DateKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[DateKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Fiscal Year])
+			            VAR selectedValues = FILTERS('Date'[Fiscal Year])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Fiscal Year],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Fiscal Year </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Fiscal Year],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Fiscal Year], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Fiscal Year])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Fiscal Quarter])
+			            VAR selectedValues = FILTERS('Date'[Fiscal Quarter])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Fiscal Quarter],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Fiscal Quarter </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Fiscal Quarter],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Fiscal Quarter], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Fiscal Quarter])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Month])
+			            VAR selectedValues = FILTERS('Date'[Month])
+			            VAR baseTable =   SUMMARIZECOLUMNS('Date'[Month], 'Date'[MonthKey], selectedValues)
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[MonthKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Month </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Month],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[MonthKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Month])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[MonthKey])
+			            VAR selectedValues = FILTERS('Date'[MonthKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[MonthKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> MonthKey </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[MonthKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[MonthKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[MonthKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Full Date])
+			            VAR selectedValues = FILTERS('Date'[Full Date])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Full Date],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Full Date </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Full Date],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Full Date], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Full Date])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Month Number Of Year])
+			            VAR selectedValues = FILTERS('Date'[Month Number Of Year])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Month Number Of Year],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Month Number Of Year </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Month Number Of Year],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Month Number Of Year], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Month Number Of Year])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Date'[Date])
+			            VAR selectedValues = FILTERS('Date'[Date])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Date'[Date],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Date </span><span class='table-name'> &gt; Date </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Date'[Date],  "Short Date")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Date'[Date], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Date'[Date])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Reorder Point])
+			            VAR selectedValues = FILTERS('Product'[Reorder Point])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Reorder Point],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Reorder Point </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Reorder Point],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Reorder Point], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Reorder Point])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Model])
+			            VAR selectedValues = FILTERS('Product'[Model])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Model],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Model </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Model],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Model], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Model])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Subcategory])
+			            VAR selectedValues = FILTERS('Product'[Subcategory])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Subcategory],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Subcategory </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Subcategory],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Subcategory], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Subcategory])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Category])
+			            VAR selectedValues = FILTERS('Product'[Category])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Category],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Category </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Category],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Category], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Category])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[SKU])
+			            VAR selectedValues = FILTERS('Product'[SKU])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[SKU],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> SKU </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[SKU],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[SKU], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[SKU])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Safety Stock Level])
+			            VAR selectedValues = FILTERS('Product'[Safety Stock Level])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Safety Stock Level],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Safety Stock Level </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Safety Stock Level],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Safety Stock Level], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Safety Stock Level])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[List Price])
+			            VAR selectedValues = FILTERS('Product'[List Price])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[List Price],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> List Price </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[List Price],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[List Price], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[List Price])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Class])
+			            VAR selectedValues = FILTERS('Product'[Class])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Class],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Class </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Class],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Class], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Class])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Standard Cost])
+			            VAR selectedValues = FILTERS('Product'[Standard Cost])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Standard Cost],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Standard Cost </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Standard Cost],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Standard Cost], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Standard Cost])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Product])
+			            VAR selectedValues = FILTERS('Product'[Product])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Product],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Product </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Product],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Product], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Product])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[ProductKey])
+			            VAR selectedValues = FILTERS('Product'[ProductKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[ProductKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> ProductKey </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[ProductKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[ProductKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[ProductKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Product'[Color])
+			            VAR selectedValues = FILTERS('Product'[Color])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Product'[Color],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Color </span><span class='table-name'> &gt; Product </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Product'[Color],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Product'[Color], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Product'[Color])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[Reseller ID])
+			            VAR selectedValues = FILTERS('Reseller'[Reseller ID])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[Reseller ID],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Reseller ID </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[Reseller ID],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[Reseller ID], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[Reseller ID])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[ResellerKey])
+			            VAR selectedValues = FILTERS('Reseller'[ResellerKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[ResellerKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> ResellerKey </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[ResellerKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[ResellerKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[ResellerKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[Business Type])
+			            VAR selectedValues = FILTERS('Reseller'[Business Type])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[Business Type],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Business Type </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[Business Type],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[Business Type], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[Business Type])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[Reseller])
+			            VAR selectedValues = FILTERS('Reseller'[Reseller])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[Reseller],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Reseller </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[Reseller],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[Reseller], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[Reseller])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[City])
+			            VAR selectedValues = FILTERS('Reseller'[City])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[City],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> City </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[City],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[City], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[City])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[State-Province])
+			            VAR selectedValues = FILTERS('Reseller'[State-Province])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[State-Province],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> State-Province </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[State-Province],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[State-Province], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[State-Province])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[Country-Region])
+			            VAR selectedValues = FILTERS('Reseller'[Country-Region])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[Country-Region],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Country-Region </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[Country-Region],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[Country-Region], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[Country-Region])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Reseller'[Postal Code])
+			            VAR selectedValues = FILTERS('Reseller'[Postal Code])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Reseller'[Postal Code],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Postal Code </span><span class='table-name'> &gt; Reseller </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Reseller'[Postal Code],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Reseller'[Postal Code], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Reseller'[Postal Code])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[SalesTerritoryKey])
+			            VAR selectedValues = FILTERS('Sales'[SalesTerritoryKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[SalesTerritoryKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> SalesTerritoryKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[SalesTerritoryKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[SalesTerritoryKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[SalesTerritoryKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Unit Price])
+			            VAR selectedValues = FILTERS('Sales'[Unit Price])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Unit Price],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Unit Price </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Unit Price],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Unit Price], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Unit Price])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Extended Amount])
+			            VAR selectedValues = FILTERS('Sales'[Extended Amount])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Extended Amount],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Extended Amount </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Extended Amount],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Extended Amount], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Extended Amount])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Product Standard Cost])
+			            VAR selectedValues = FILTERS('Sales'[Product Standard Cost])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Product Standard Cost],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Product Standard Cost </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Product Standard Cost],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Product Standard Cost], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Product Standard Cost])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Total Product Cost])
+			            VAR selectedValues = FILTERS('Sales'[Total Product Cost])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Total Product Cost],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Total Product Cost </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Total Product Cost],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Total Product Cost], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Total Product Cost])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Sales Amount])
+			            VAR selectedValues = FILTERS('Sales'[Sales Amount])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Sales Amount],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Sales Amount </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Sales Amount],  "\$#,0.00;(\$#,0.00);\$#,0.00")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Sales Amount], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Sales Amount])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Unit Price Discount Pct])
+			            VAR selectedValues = FILTERS('Sales'[Unit Price Discount Pct])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Unit Price Discount Pct],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Unit Price Discount Pct </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Unit Price Discount Pct],  "0.00%;-0.00%;0.00%")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Unit Price Discount Pct], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Unit Price Discount Pct])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[CurrencyKey])
+			            VAR selectedValues = FILTERS('Sales'[CurrencyKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[CurrencyKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> CurrencyKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[CurrencyKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[CurrencyKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[CurrencyKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[SalesOrderLineKey])
+			            VAR selectedValues = FILTERS('Sales'[SalesOrderLineKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[SalesOrderLineKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> SalesOrderLineKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[SalesOrderLineKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[SalesOrderLineKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[SalesOrderLineKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[ResellerKey])
+			            VAR selectedValues = FILTERS('Sales'[ResellerKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[ResellerKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> ResellerKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[ResellerKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[ResellerKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[ResellerKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[CustomerKey])
+			            VAR selectedValues = FILTERS('Sales'[CustomerKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[CustomerKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> CustomerKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[CustomerKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[CustomerKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[CustomerKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[ProductKey])
+			            VAR selectedValues = FILTERS('Sales'[ProductKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[ProductKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> ProductKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[ProductKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[ProductKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[ProductKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[OrderDateKey])
+			            VAR selectedValues = FILTERS('Sales'[OrderDateKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[OrderDateKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> OrderDateKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[OrderDateKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[OrderDateKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[OrderDateKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[DueDateKey])
+			            VAR selectedValues = FILTERS('Sales'[DueDateKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[DueDateKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> DueDateKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[DueDateKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[DueDateKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[DueDateKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[ShipDateKey])
+			            VAR selectedValues = FILTERS('Sales'[ShipDateKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[ShipDateKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> ShipDateKey </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[ShipDateKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[ShipDateKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[ShipDateKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales'[Order Quantity])
+			            VAR selectedValues = FILTERS('Sales'[Order Quantity])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales'[Order Quantity],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Order Quantity </span><span class='table-name'> &gt; Sales </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales'[Order Quantity],  "#,0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales'[Order Quantity], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales'[Order Quantity])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Order'[Sales Order Line])
+			            VAR selectedValues = FILTERS('Sales Order'[Sales Order Line])
+			            VAR baseTable =   SUMMARIZECOLUMNS('Sales Order'[Sales Order Line], 'Sales Order'[SalesOrderLineKey], selectedValues)
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Order'[SalesOrderLineKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Sales Order Line </span><span class='table-name'> &gt; Sales Order </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Order'[Sales Order Line],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Order'[SalesOrderLineKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Order'[Sales Order Line])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Order'[Sales Order])
+			            VAR selectedValues = FILTERS('Sales Order'[Sales Order])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Order'[Sales Order],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Sales Order </span><span class='table-name'> &gt; Sales Order </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Order'[Sales Order],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Order'[Sales Order], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Order'[Sales Order])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Order'[SalesOrderLineKey])
+			            VAR selectedValues = FILTERS('Sales Order'[SalesOrderLineKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Order'[SalesOrderLineKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> SalesOrderLineKey </span><span class='table-name'> &gt; Sales Order </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Order'[SalesOrderLineKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Order'[SalesOrderLineKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Order'[SalesOrderLineKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Order'[Channel])
+			            VAR selectedValues = FILTERS('Sales Order'[Channel])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Order'[Channel],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Channel </span><span class='table-name'> &gt; Sales Order </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Order'[Channel],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Order'[Channel], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Order'[Channel])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Territory'[Group])
+			            VAR selectedValues = FILTERS('Sales Territory'[Group])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Territory'[Group],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Group </span><span class='table-name'> &gt; Sales Territory </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Territory'[Group],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Territory'[Group], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Territory'[Group])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Territory'[Country])
+			            VAR selectedValues = FILTERS('Sales Territory'[Country])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Territory'[Country],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Country </span><span class='table-name'> &gt; Sales Territory </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Territory'[Country],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Territory'[Country], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Territory'[Country])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Territory'[Region])
+			            VAR selectedValues = FILTERS('Sales Territory'[Region])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Territory'[Region],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> Region </span><span class='table-name'> &gt; Sales Territory </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Territory'[Region],  "")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Territory'[Region], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Territory'[Region])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ), 
+			ROW("@filters", 
+			            VAR isColumnFiltered = ISFILTERED('Sales Territory'[SalesTerritoryKey])
+			            VAR selectedValues = FILTERS('Sales Territory'[SalesTerritoryKey])
+			            VAR baseTable = selectedValues
+			            VAR topSelectedValues = TOPN(maxValues, baseTable,'Sales Territory'[SalesTerritoryKey],ASC  ) 
+			            
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            VAR divSection = "<div class='filter-section'>"
+			            
+			            VAR divColumnName = "<div class='table-column-name'><span class='column-name'> SalesTerritoryKey </span><span class='table-name'> &gt; Sales Territory </span></div>"
+			            VAR divChips = "<div class='chips'>"
+			            VAR divChip = "<div class='chip'>"
+			            VAR divClose = "</div>"
+			
+			            VAR filteredValues = CONCATENATEX(topSelectedValues,  divChip &  SUBSTITUTE( FORMAT( 'Sales Territory'[SalesTerritoryKey],  "0")  , "<", "&lt;" ) & divClose, UNICHAR(10), 'Sales Territory'[SalesTerritoryKey], ASC ) 
+			            VAR divMore = "<div class='more-values'>" &  IF(countValues > maxValues, "... and "& countValues - maxValues &  " more value" &IF(countValues - maxValues > 1, "s")  ) & "</div>"  
+			            VAR chipSection = IF(isColumnFiltered, divSection & divColumnName & divChips & filteredValues & divMore & divClose & divClose, BLANK())
+			            RETURN chipSection
+			            , "@count" , 
+			            VAR selectedValues = FILTERS('Sales Territory'[SalesTerritoryKey])
+			            VAR countValues = COUNTROWS(selectedValues) 
+			            RETURN countValues
+			            ))
+			        VAR filteredChips = FILTER(chips, NOT ISBLANK([@filters]))
+			        VAR totalSelectedValues = SUMX(filteredChips, [@count])
+			        VAR totalSelectedColumns = COUNTROWS(filteredChips)
+			        VAR returnedChips = TOPN(maxColumns, filteredChips)
+			        VAR returnedHTML = "
+			            <div class='filters-container'>
+			            <div class='filters-card' id='∑" & totalSelectedColumns & "∑∫" &  SUMX(filteredChips, [@count]) & "∫'>
+			                <div class='header'>
+			                <h2>Applied Filters</h2>
+			                <span>
+			                <span class='highlight'> " & totalSelectedColumns & " </span> column" & IF(totalSelectedColumns>1, "s") & " filtered  
+			                <span class='spacer'>|</span>
+			                <span class='highlight'> " & totalSelectedValues & " </span> value" & IF(totalSelectedValues>1, "s") & " selected</span>
+			                </div> 
+			                " & 
+			                CONCATENATEX(returnedChips, [@filters], " ") &
+			                "<div class='more-columns'>" &
+			                (VAR x = MAX(totalSelectedColumns  - maxColumns,0) RETURN IF(x>0, "And " &  x    & " More Column" & IF(x>1,"s") )) &
+			            "
+			                </div>
+			            </div>
+			            </div>
+			            "
+			
+			        VAR style = "
+			            <style>
+			            .filters-container {                
+			                font-family: Inter, system-ui, sans-serif;
+			                background: #fafbfc;
+			                padding: 12px;
+			                color: #4b5563;
+			                height: 100vh;
+			                display: flex;
+			            }
+			            
+			            .filters-card {
+			                flex:1;
+			                background: white;
+			                border: 1px solid #e5e7eb;
+			                border-radius: 12px;
+			                padding: 10px 20px 20px 20px;
+			            }
+			        
+			            .header {
+			                line-height: 1.8;
+			            }
+			            .header h2 {
+			                margin: 0;
+			                font-size: 18px;
+			                font-weight: 600;
+			                color: #4b5563;
+			            }
+			        
+			            .header span {
+			                color: #6b7280;
+			                font-size: 14px;
+			            }
+			            
+			            .header .spacer{
+			                display: inline-block; margin: 0px 5px;
+			            }
+			            .header .highlight {
+			                color: #3183c8;
+			                font-size: 16px;
+			                font-weight: 600;
+			            }
+			        
+			            .table-column-name {
+			                margin-bottom: 8px;
+			            }
+			            
+			             .table-name{
+			                font-weight: 300;
+			                letter-spacing: .03em;
+			                color: #6b7280;
+			                font-size: 12px;     
+			            }
+			        
+			            .column-name{
+			                font-weight: 600;
+			                color: #6b7280;
+			                letter-spacing: .05em;
+			                font-size: 14px;      
+			            }
+			
+			            .chips {
+			                display: flex;
+			                flex-wrap: wrap;
+			                column-gap: 8px;
+			                row-gap: 10px
+			            }
+			        
+			            .chip {
+			                background: #ebf2ff;
+			                color: #2a67ce;
+			                border: 1px solid #2a67ce;
+			                padding: 2px 8px;
+			                border-radius: 999px;
+			                font-size: 12px;
+			                line-height: 18px;
+			                white-space: nowrap;
+			            }
+			            .chipGrey {
+			                background: #f0f1f2;
+			                color: #4a5565;
+			                border: 1px solid #b5b7ba;
+			                padding: 2px 8px;
+			                border-radius: 999px;
+			                font-size: 12px;
+			                line-height: 18px;
+			                white-space: nowrap;
+			            }
+			            .chip::before {
+			                content: '✓';
+			                display: inline-block;
+			                margin-right: 4px;
+			                font-size: 11px;
+			            }
+			            .more-values {
+			                display: inline-flex;
+			                align-items: center;
+			                color: #9ca3af;
+			                font-size: 14px;
+			                padding: 2px 0;
+			                font-style: italic;
+			            }
+			        
+			            .more-columns {
+			                margin-top: 16px;
+			                font-weight: 600;
+			                color: #6b7280;
+			                letter-spacing: .05em;
+			                font-size: 14px;   
+			            }
+			        
+			            .filter-section:has(.chip) {
+			                margin: 15px 0px 0px 0px;
+			                border-bottom: 1px solid #e7e7e7;
+			                padding-bottom: 17px;
+			            }
+			        
+			
+			            </style>
+			        "
+			        
+			        
+			        RETURN returnedHTML & style
+			        
+			        
+			        
+			```
+
+	column Column1
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

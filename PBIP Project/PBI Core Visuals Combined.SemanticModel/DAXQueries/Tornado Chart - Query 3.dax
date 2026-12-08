@@ -1,0 +1,54 @@
+DEFINE
+    /// Creates an SVG Tornado Chart
+    /// Warning: Any measures that use this function must have the "DataCategory" property = "ImageUrl"
+    /// Note: Enter "" to skip any optional parameter
+    FUNCTION Bacci.SVG.Tornado = (
+        	// The value which will dictate the length of each bar
+        	barValue : SCALAR NUMERIC VAL,
+        
+        	// The maximum bar length
+        	maxBarValue : SCALAR NUMERIC VAL,
+
+            // Optional direction. Default: "left" 
+        	side : SCALAR STRING VAL,
+        
+        	// Optional width (pixels). Default: 200
+        	width : SCALAR  VAL,
+        
+        	// Optional height (pixels). Default: 20
+        	height : SCALAR  VAL,
+        
+        	// Optional background colour. Default: "#F5F5F5" 
+        	background : SCALAR STRING VAL,
+
+        	// Optional bar fill colour. Default: "#ABCDE9" 
+        	fill : SCALAR STRING VAL,
+
+            // Optional bar stroke colour. Default: "#589CD3" 
+        	stroke : SCALAR STRING VAL
+        )
+        =>
+
+        VAR _side = IF(side="", "left", side)
+        VAR _width = IF(CONVERT(width, STRING) ="", 200, width)
+        VAR _height = IF(CONVERT(height, STRING)="", 20, height)
+        VAR _background = IF(background="", "#F5F5F5", background)
+        VAR _fill = IF(fill="", "#ABCDE9", fill)
+        VAR _stroke = IF(stroke="", "#589CD3", stroke)
+
+        VAR _barLength= DIVIDE(barValue,maxBarValue,0)*_width
+        VAR _sort = barValue +1e10
+        VAR _x = IF(_side="left", 0, _width-_barLength )
+        VAR _y1 = _height*0.1
+        VAR _y2 = _height*0.9 
+        RETURN
+        
+   
+        "data:image/svg+xml;utf8,
+        <svg width='"& _width &"' height='"& _height &"'  viewBox='-1 -1 " & _width+1.5 & " " & _height+1.5 & "' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg' >
+            /*" & _sort & "*/ 
+            <rect x='0' y='"&_y1&"' width='100%' height='"&_y2&"' fill='"&_background&"'/>
+            <rect x='"&_x&"' y='"&_y1&"'  width='"&_barLength&"' height='"&_y2&"' style='fill:"&_fill&";stroke:"&_stroke&";stroke-width:1'/>
+        </svg>"
+
+

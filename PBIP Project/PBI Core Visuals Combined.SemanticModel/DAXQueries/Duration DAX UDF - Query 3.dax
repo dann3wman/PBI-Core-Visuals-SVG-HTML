@@ -1,0 +1,27 @@
+DEFINE
+    /// Returns a string in the format 'n years n months n days' using a simple calculation with 30 days in a month and 365 days in a year
+    FUNCTION Bacci.Time.Duration30365 = (
+        	// The first date
+        	date1 : SCALAR DATETIME VAL,
+        
+        	// The second date
+        	date2 : SCALAR DATETIME VAL
+        )
+        =>
+
+        VAR diff = DATEDIFF(date1, date2, DAY)
+        VAR ret=
+        SWITCH(TRUE(),
+            diff>365, 
+                VAR y = QUOTIENT(diff, 365)
+                VAR m = QUOTIENT(MOD(diff,365),30)
+                VAR d = MOD(MOD(diff,365),30)
+                RETURN y & " year" & IF(ABS(y)=1," ","s ") &  m & " month" & IF(ABS(m)=1," ","s ")  & d & " day" & IF(ABS(d)=1," ","s "),
+            diff>30, 
+                VAR m = QUOTIENT(diff, 30)
+                VAR d = MOD(diff, 30)
+                RETURN m &" month" & IF(ABS(m)=1," ","s ")  & d & " day" & IF(ABS(d)=1," ","s "), 
+            diff & " day" & IF(ABS(diff)=1,"","s")
+        )
+        RETURN ret
+

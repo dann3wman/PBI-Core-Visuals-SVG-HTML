@@ -1,0 +1,68 @@
+DEFINE
+    MEASURE 'Chips DAX UDF _Measures'[SVG CSS] = "
+<style>
+span 
+  {
+    display:table;
+    font:10pt Segoe UI;
+    border-radius: 20px;
+    padding: 3px 8px;
+    border: solid  1px;
+    vertical-align: top;
+}
+.orange {	
+    background-color: #fcece2;
+	color: #794023;
+    border-color: #794023;
+}
+.teal {	
+    background-color: #d9f5f2;
+	color: #00786f;
+    border-color: #00786f;
+}
+.grey {	
+    background-color: #f0f1f2;
+	color: #4a5565;
+    border-color: #4a5565;
+}
+.indigo {	
+    background-color: #eef2ff;
+	color: #6251d7;
+    border-color: #6251d7;
+}
+.pink {	
+    background-color: #fdf2f8;
+	color: #c64781;
+    border-color: #c64781;
+}
+.blue {	
+    background-color: #ebf2ff;
+	color: #2a67ce;
+    border-color: #2a67ce;
+}
+.green {	
+    background-color: #e6f4ea;
+	color: #137333;
+    border-color: #137333;
+}
+.amber {	
+    background-color: #fff4e5;
+	color: #856211;
+    border-color: #856211;
+}
+.red {	
+    background-color: #f5d4df;
+	color: #6a2039;
+    border-color: #6a2039;
+}
+.purple {	
+    background-color: #eeeefa;
+	color: #4f47ba;
+    border-color: #4f47ba;
+}
+</style>"
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "SVG CSS", [SVG CSS]
+    )

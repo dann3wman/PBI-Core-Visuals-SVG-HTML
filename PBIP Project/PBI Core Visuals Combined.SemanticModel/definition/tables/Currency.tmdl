@@ -1,0 +1,47 @@
+table Currency
+
+	column CurrencyKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Format String'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Format String
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Currency = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("ZZfNcuJGEMdfRaXNIamiUrCAjY98iA8jBCuBvWbZQ4NmYWIxQ40kO/iYV0nllqfYR8mTpP6t9YC0lzno3/R0/7qnZ/jyxW24Nbc77GL9tj+Qkm7Ndb/Wvrgf3Zo7WA8gJHthJClnIBWZd70FZca6OQrFuqHju9yG8DhiOd+Scka5TGJhf34LZT3D+ibMluQfxD5mpCh7N+q4NbcXYY8eHejIe+gkuQRxB2n8w8CQVLIcZKPu1tzluFcYWL8NZL3oFp+TrSYrIOter3BothTrtLJjownNG2IVyR4hDQ2pndWReG/OrnUiXyQpbTUk3QvYu8mVkFXfnO8owJone2LovnixJUE2o3Hfrbl9EV8qhWw+zxFSf9gtwnF6fa87txZIq+8vsB5kIkg5C5HauD4ip/6cZZ3o41ZWDVDsfsgb6zQjJ5Q7Ug6MlbVB4uNwChujKYOPaa4s2o83UJ54k/PJ5Kmz0LmKrQw2/TX//E3sDs5Um+tfA81gCnlASqYHZ2q0ElZGIww8tNNA5Fm6OwhnRub5XW+C3IAzHOijVBz+dYZNMHzg0gy02tvPADcK+bOh3eFoA2qCmTeCR29/PnG6pYSaYBY9gJmXOBElLxRrU2bW5FPiwb13lIYytK85XE5RE1SG9zAYyj+q/dIElPEKhR9qI5Xt7yZwDEMWjFC7Q7lHW6CxeMLhHOVkrg59CxjGU+w31mrvTLGUN20BySRCJSY7kZCKuRQWTAtgJkGIVcXAEuYnYSvVApaJB24TgzqWoLUAZLL0sWaUcP9Lc/GNHrrnoXNPR+IqVqIDsPs5W2gTFzOlPLcAbepFWIU6k3Kig0wSeSl6C/Q8DxlOjb5Uqw1s00f4nuavJLPKsGnzLJ1jlk5fSb3ZsNtA5j8gK5+yF86KstTKIOb3gMQXW1IiFWUqbZ61Pv9e2J5ug1U4L77m9isQ+UzQl9khLwj4MqPLfmA0e0KFZpTQOeUiSbXfS9tBbVCasZsZJRlCui5EmxtsMmPZPD9b4QaMZqvCd25kJvO03AA3gDHrguJMG73jGpaa/gY8Ah6DAV1tegMMAf8yoKPcSqoU/wZEggU2D8SJEkRd3htwusGIDbKDMGjf1OmqDB3w8yV1A1KBX7WvWoHVxI/Y6tWZpIZEIp3oIJ5FYo1AbMnNA6MlydefmvcW8IL1u81aEB+vihG6rLdkOvs8yUxuwd0CbTBH4wbavAq+nUpz8hZoFx7/OBcv2om0jfAWeOcz0JsfSUknlHQRgXYxhbigZ5lm1XN9C7SLMZp4cZCJPJ2kEqURewuYC3+NVSc4+utEZ+dfdRL/Zm2AcrH02MZk+T5HDb10l8cXPyA5Wn5ya+6nXGRvlyA74LfuIsiQLsenA2KzB/6cf5Nnsh3V4Vk2KJSTpIMVwClc9VhIiwOSbxObbafFeljVS8l0uNuW6IvqiOmARTRCpSOp9nTSRlTq3AGKiG+8KNEv9Fy5ETs8pSIAj07FlbgQqciswR1o+FyyyEjHJ/VcLdodyEQ86aJXEb9fqxcX/G4YD1mXaVq+Ru74KTRYorHpMgLu+OKb8Gd9/VZDCy2XyHlppJIxxQ7ae6m3tNfVhx3YLfk+XuZKpj+N8TsQXIY+G5hnhH49oO5AZ/W0wmryfU7nyoXfqCP3afjo1tzHy4xv1BH9ms/pWh63tH2tFqZR57Pg4xBxB9tbF+UOI37y7oXKrg7ABoKzcX/5UKv/Xq8XEwGGK35A52lmitvObrVxu2XzBgJ78OzD8odVL3U27rUZ3PaYS8/Qm2SvoeBDsnHDik9Q6vNE7ZOiuBJBv2zdhGuPm97LDdIqROe/v/4tMuKD9hlgZuLP6zfWBh/K3jqgGPFhjSiPMW7OHOWHWn3jOlE33PwoJQ7CiK/HlZKZiJ2pVPtYH+0l+f3v65zq6PsV/2tYRdfprKJK9nW09/3iya25TwIt8P2fD7V3jd/EAWs5I1RHqbayABM8FdTdr1//Bw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [CurrencyKey = _t, Code = _t, Currency = _t, #"Format String" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {{"CurrencyKey", Int64.Type}, {"Code", type text}, {"Currency", type text}, {"Format String", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

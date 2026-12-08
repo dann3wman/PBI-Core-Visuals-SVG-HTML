@@ -1,0 +1,120 @@
+table Main
+
+	measure InterpolatedHSL2 = ```
+			
+			/*
+			Dataviz by David Bacci: https://www.linkedin.com/in/davbacci/
+			Source: https://github.com/PBI-David/PBI-Core-Visuals-SVG-HTML
+			*/
+			VAR H1 = 237       
+			VAR S1 = 0.43     
+			VAR L1 = 0.40     
+			
+			VAR H2 = 160     
+			VAR S2 = 0.76
+			VAR L2 = 0.55
+			
+			VAR H3 = 40     
+			VAR S3 = 0.93
+			VAR L3 = 0.56
+			
+			VAR H4 = 8     
+			VAR S4 = 0.94
+			VAR L4 = 0.34
+			
+			VAR tbl = CALCULATETABLE( ADDCOLUMNS(SUMMARIZE('Main', 'Main'[a], 'Main'[b]), "@x", CALCULATE(SUM('Main'[c]))), REMOVEFILTERS())
+			VAR maxT = MAXX(tbl, [@x])
+			VAR minT = MINX(tbl, [@x])
+			
+			VAR t = DIVIDE((sum('Main'[c]) - minT), (maxT - minT), BLANK())     
+			
+			
+			VAR third = 1 / 3
+			VAR two_third = 2 / 3
+			
+			
+			VAR Segment = 
+			    SWITCH(
+			        TRUE(),
+			        t <= third, 1,
+			        t <= two_third, 2,
+			        3
+			    )
+			
+			VAR t2 =
+			    SWITCH(
+			        Segment,
+			        1, t / third,
+			        2, (t - third) / third,
+			        3, (t - two_third) / third
+			    )
+			
+			
+			VAR HStart = SWITCH(Segment, 1, H1, 2, H2, 3, H3)
+			VAR HEnd   = SWITCH(Segment, 1, H2, 2, H3, 3, H4)
+			VAR SStart = SWITCH(Segment, 1, S1, 2, S2, 3, S3)
+			VAR SEnd   = SWITCH(Segment, 1, S2, 2, S3, 3, S4)
+			VAR LStart = SWITCH(Segment, 1, L1, 2, L2, 3, L3)
+			VAR LEnd   = SWITCH(Segment, 1, L2, 2, L3, 3, L4)
+			
+			VAR DeltaHue = 
+			    IF(ABS(HEnd - HStart) > 180,
+			        IF(HEnd > HStart, HEnd - 360, HEnd + 360) - HStart,
+			        HEnd - HStart
+			    )
+			
+			VAR H = MOD(HStart + DeltaHue * t2 + 360, 360)
+			VAR S = SStart + (SEnd - SStart) * t2
+			VAR L = LStart + (LEnd - LStart) * t2
+			
+			RETURN 
+			  "hsl(" & ROUND(H, 0) & "," & FORMAT(S * 100, "0") & "%," & FORMAT(L * 100, "0") & "%)"
+			
+			```
+
+	column b
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: b
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column a
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: a
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column c
+		dataType: double
+		formatString: 00
+		summarizeBy: sum
+		sourceColumn: c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition Main = m
+		mode: import
+		source =
+				let
+				    Source = {1..30},
+				    #"Converted to Table" = Table.FromList(Source, Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "a"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "b", each {1..30}),
+				    #"Expanded b" = Table.ExpandListColumn(#"Added Custom", "b"),
+				    #"Added Custom1" = Table.AddColumn(#"Expanded b", "c", each [a]+[b]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom1",{{"a", type number}, {"b", type number}, {"c", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

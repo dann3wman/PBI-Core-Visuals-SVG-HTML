@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PBI Core Visuals Combined"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "35230172-b2f6-4a75-a4fe-8186c9715756"
+  }
+}
